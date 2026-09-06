@@ -14,7 +14,6 @@ interface TopNavBarProps {
   isDarkMode: boolean;
   onToggleTheme: () => void;
   unacknowledgedAlertsCount: number;
-  showRiskAlert: boolean;
   onOpenNotifications: () => void;
   onOpenHelp: () => void;
 }
@@ -25,7 +24,6 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
   isDarkMode,
   onToggleTheme,
   unacknowledgedAlertsCount,
-  showRiskAlert,
   onOpenNotifications,
   onOpenHelp,
 }) => {
@@ -77,9 +75,9 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
               onClick={onToggleTheme}
               aria-label="Toggle Mode"
               className="p-1.5 hover:bg-[#eff4ff] rounded transition-colors duration-150"
-              title={isDarkMode ? 'Dark mode active' : 'Light mode active'}
+              title={isDarkMode ? 'Light Mode' : 'Dark Mode (Cosmetic indicator)'}
             >
-              {isDarkMode ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+              {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
             <button
               onClick={onOpenNotifications}
@@ -136,7 +134,7 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
               }`}
             >
               {item.label}
-              {item.id === 'risk' && showRiskAlert && (
+              {item.id === 'risk' && (
                 <span className="ml-1.5 w-1.5 h-1.5 inline-block rounded-full bg-[#ba1a1a]"></span>
               )}
             </button>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ScreenId, MineFilter, ProspectivityArea, TelemetryAlert } from './types';
 import { INITIAL_ALERTS } from './data/mockData';
 import { TopNavBar } from './components/TopNavBar';
@@ -12,14 +12,12 @@ import { RecommendationsView } from './components/RecommendationsView';
 import { MonitoringView } from './components/MonitoringView';
 import { SystemView } from './components/SystemView';
 import { DrillPlanModal, HelpModal, NotificationDrawer } from './components/Modals';
+import { DataStateBanner } from './components/DataStateBanner';
+import { checkDashboardApi, DashboardConnectionState } from './services/dashboardApi';
 
 export function App() {
   const [currentScreen, setCurrentScreen] = useState<ScreenId>('overview');
-  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
-    const savedTheme = window.localStorage.getItem('mnsight-theme');
-    if (savedTheme) return savedTheme === 'dark';
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-  });
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => localStorage.getItem('mnsight-theme') === 'dark');
   const [filter, setFilter] = useState<MineFilter>({
     mine: 'Balaghat Block-7',
     region: 'Central Manganese Belt - Madhya Pradesh',
@@ -32,7 +30,11 @@ export function App() {
   const [drillPlanArea, setDrillPlanArea] = useState<ProspectivityArea | null>(null);
   const [isHelpOpen, setIsHelpOpen] = useState<boolean>(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState<boolean>(false);
-  const [riskAlertActive, setRiskAlertActive] = useState<boolean>(true);
+  const [riskAlertActive, setRiskAlertActive] = useState(true);
+  const [connection, setConnection] = useState<DashboardConnectionState>({ mode: 'loading', message: 'Checking the configured data source…' });
+  const refreshConnection = useCallback(async () => { setConnection({ mode: 'loading', message: 'Checking the configured data source…' }); setConnection(await checkDashboardApi()); }, []);
+  useEffect(() => { void refreshConnection(); }, [refreshConnection, filter.mine, filter.region, filter.period]);
+  useEffect(() => { localStorage.setItem('mnsight-theme', isDarkMode ? 'dark' : 'light'); document.documentElement.style.colorScheme = isDarkMode ? 'dark' : 'light'; }, [isDarkMode]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -64,16 +66,6 @@ export function App() {
 
   const unacknowledgedCount = alerts.filter((a) => !a.acknowledged).length;
 
-  useEffect(() => {
-    window.localStorage.setItem('mnsight-theme', isDarkMode ? 'dark' : 'light');
-    document.documentElement.style.colorScheme = isDarkMode ? 'dark' : 'light';
-  }, [isDarkMode]);
-
-  const handleOpenNotifications = () => {
-    setAlerts([]);
-    setIsNotificationsOpen(true);
-  };
-
   return (
     <div className={`min-h-screen flex flex-col bg-[#f8f9ff] text-[#0b1c30] antialiased ${isDarkMode ? 'dark-simulated' : ''}`}>
       {/* Toast Notification */}
@@ -90,13 +82,13 @@ export function App() {
         onNavigate={(screen) => setCurrentScreen(screen)}
         isDarkMode={isDarkMode}
         onToggleTheme={() => {
-          setIsDarkMode(!isDarkMode);
-          showToast(!isDarkMode ? 'Dark theme active' : 'Light theme active');
+          setIsDarkMode((current) => !current);
+          showToast(isDarkMode ? 'Light theme active' : 'Dark theme active');
         }}
         unacknowledgedAlertsCount={unacknowledgedCount}
-        showRiskAlert={riskAlertActive}
-        onOpenNotifications={handleOpenNotifications}
+        onOpenNotifications={() => { setIsNotificationsOpen(true); setAlerts((items) => items.map((a) => ({ ...a, acknowledged: true }))); }}
         onOpenHelp={() => setIsHelpOpen(true)}
+        showRiskAlert={riskAlertActive}
       />
 
       {/* Main Container */}
@@ -106,8 +98,9 @@ export function App() {
           filter={filter}
           onFilterChange={handleFilterChange}
           onReset={handleResetFilters}
-          extraMeta="Model: Prophet-ARIMA v2.4 • Ingest: SCADA-Active"
+          extraMeta="Prepared sample • Validated model output pending API connection"
         />
+        <DataStateBanner state={connection} filter={filter} onRetry={() => void refreshConnection()} />
 
         {/* Screen Switcher */}
         {currentScreen === 'overview' && (

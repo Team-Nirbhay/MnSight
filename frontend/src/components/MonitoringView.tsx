@@ -42,7 +42,7 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
   });
 
   const handleRefreshTelemetry = () => {
-    onShowToast('Telemetry feeds synced with SCADA gateway.');
+    onShowToast('Prepared demonstration telemetry refreshed.');
   };
 
   return (

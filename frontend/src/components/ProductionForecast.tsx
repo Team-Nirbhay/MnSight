@@ -149,7 +149,7 @@ export const ProductionForecast: React.FC<ProductionForecastProps> = ({
               Production Trajectory: Actual Run-Rate vs. Forecast Model (Weeks 1 to 14)
             </h2>
             <p className="text-xs text-[#565e74]">
-              Includes 95% confidence interval band for forward forecast weeks W12–W14
+              Illustrative uncertainty band for W12–W14; validated intervals will come from the project API
             </p>
           </div>
 

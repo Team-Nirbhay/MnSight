@@ -142,9 +142,9 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
         <div className="p-4 col-span-2 md:col-span-1 flex flex-col justify-between">
           <span className="text-xs text-[#565e74]">Model Confidence</span>
           <div className="mt-1 flex items-baseline gap-1">
-            <span className="font-mono text-xl font-bold text-emerald-800">98.4%</span>
+            <span className="font-mono text-base font-bold text-amber-800">Not validated</span>
           </div>
-          <div className="mt-1 text-xs text-[#565e74]">100 Monte-Carlo iterations</div>
+          <div className="mt-1 text-xs text-[#565e74]">Awaiting evaluated model output</div>
         </div>
       </section>
 

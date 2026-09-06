@@ -62,7 +62,7 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
           properties: {
             name: selectedArea.name,
             code: selectedArea.code,
-            prospectivityIndex: selectedArea.index,
+            prospectivityScore: Math.round(selectedArea.index * 100),
             priority: selectedArea.priority,
             depth: selectedArea.depthEstimate,
             evidence: selectedArea.evidence,
@@ -562,7 +562,7 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-[#0b1c30]">{area.name}</span>
                   <span className="font-mono text-[11px] font-bold text-[#2a14b4]">
-                    {area.index.toFixed(2)}
+                    {Math.round(area.index * 100)}/100
                   </span>
                 </div>
                 <div className="text-[11px] text-[#565e74] truncate mt-0.5">
@@ -604,7 +604,7 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
             <div>
               <span className="text-xs text-[#565e74] block">Prospectivity Index</span>
               <span className="font-mono text-2xl font-black text-[#2a14b4]">
-                {selectedArea.index.toFixed(2)}
+                {Math.round(selectedArea.index * 100)}/100
               </span>
               <span className="text-xs text-[#565e74] block mt-0.5">Scale: 0.00 – 1.00</span>
             </div>

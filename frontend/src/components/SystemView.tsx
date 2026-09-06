@@ -43,7 +43,7 @@ export const SystemView: React.FC<SystemViewProps> = ({
             System Architecture & Service Readiness
           </h1>
           <p className="text-xs text-[#565e74]">
-            Underlying analytical pipelines, SCADA ingest status, and production deployment parameters
+            Frontend readiness, data-source status, and integration requirements
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -98,7 +98,7 @@ export const SystemView: React.FC<SystemViewProps> = ({
             Time-Series Run-Rate Forecaster
           </h2>
           <p className="text-xs text-[#565e74] leading-relaxed">
-            Multi-variate ARIMA + Prophet ensemble calibrated on 14-week historical run-rate telemetry and scheduled maintenance outage calendar.
+            Forecast service is awaiting a validated backend model and agreed API response schema.
           </p>
           <div className="pt-2 text-[11px] font-mono text-[#4338ca] flex items-center justify-between border-t border-[#c7c4d7]/60">
             <span>Model: mn_runrate_prophet</span>

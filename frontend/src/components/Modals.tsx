@@ -52,7 +52,7 @@ export const DrillPlanModal: React.FC<DrillPlanModalProps> = ({
             <div>
               <span className="text-[#565e74] block">Prospectivity Rating</span>
               <span className="font-mono text-xl font-bold text-[#2a14b4]">
-                {area.index.toFixed(2)} ({area.priority})
+                {Math.round(area.index * 100)}/100 ({area.priority})
               </span>
             </div>
             <span className="font-mono text-xs bg-white text-[#005137] border border-emerald-300 px-2 py-1 rounded font-semibold">
@@ -213,6 +213,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
   onShowToast,
 }) => {
   if (!isOpen) return null;
+  const unreadAlerts = alerts.filter((alert) => !alert.acknowledged);
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/30 backdrop-blur-xs">
@@ -234,14 +235,8 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
           </div>
 
           <div className="space-y-2">
-            {alerts.length === 0 && (
-              <div className="p-6 rounded-lg border border-[#c7c4d7]/60 bg-[#f8f9ff] text-center">
-                <CheckCircle className="w-6 h-6 mx-auto text-emerald-700 mb-2" />
-                <p className="text-xs font-semibold text-[#0b1c30]">You are all caught up</p>
-                <p className="text-[11px] text-[#565e74] mt-1">No new notifications.</p>
-              </div>
-            )}
-            {alerts.map((alert) => (
+            {unreadAlerts.length === 0 && <div className="rounded-lg border border-[#c7c4d7] bg-[#f8f9ff] p-6 text-center text-xs text-[#565e74]">You are all caught up. No unread notifications.</div>}
+            {unreadAlerts.map((alert) => (
               <div
                 key={alert.id}
                 className={`p-3 rounded-lg border text-xs space-y-1.5 ${
