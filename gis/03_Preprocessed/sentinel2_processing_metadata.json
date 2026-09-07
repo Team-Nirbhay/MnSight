@@ -1,0 +1,27 @@
+{
+  "dataset_name": "Sentinel-2 Level-2A Surface Reflectance",
+  "product_id": "S2A_44QMK_20240308_0_L2A",
+  "acquisition_datetime": "2024-03-08T05:22:43.850000Z",
+  "mgrs_tile": "MGRS-44QMK",
+  "cloud_coverage_pct": 0,
+  "processing_level": "Level-2A",
+  "source": "ESA Copernicus / AWS Registry of Open Data",
+  "bands_acquired": [
+    "B02",
+    "B03",
+    "B04",
+    "B08",
+    "B11",
+    "B12",
+    "SCL"
+  ],
+  "derived_spectral_features": [
+    "ndvi",
+    "ndwi",
+    "iron_oxide_ratio_b04_b02",
+    "clay_hydroxyl_ratio_b11_b12",
+    "ferrous_proxy_b12_b08"
+  ],
+  "resampling_applied": "20m (B11, B12) to 10m via Bilinear interpolation for spatial alignment",
+  "status": "VERIFIED_REAL_DATA"
+}

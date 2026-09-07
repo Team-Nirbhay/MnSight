@@ -1,0 +1,78 @@
+{
+  "type": "FeatureCollection",
+  "name": "balaghat_surface_compliance_zones",
+  "processing_date": "2026-09-07",
+  "processing_script": "day2_pipeline_runner.py",
+  "author": "Utkarsh (GIS / Remote Sensing — MT3)",
+  "project": "MnSight",
+  "aoi_status": "PROVISIONAL_CANDIDATE",
+  "aoi_classification": "Candidate Pilot AOI (Provisional)",
+  "authoritative_boundary_status": "NON_AUTHORITATIVE_CANDIDATE",
+  "source_reported_reference_area_ha": 76.409,
+  "calculated_provisional_area_geodesic_ha": 112.853,
+  "calculated_provisional_area_projected_utm44n_ha": 112.78,
+  "datum": "NOT VERIFIED",
+  "note": "17-pillar candidate pilot AOI; not authoritative Government boundary.",
+  "governing_directive": "Parth Review Decision (2026-09-07) — Provisional candidate for Day 2 processing only; not authoritative government boundary.",
+  "leasehold_separation": "This AOI (Bharveli-Awalajhari, 76.409 ha source-reported) must NOT be merged with the Main Balaghat Mine lease (182.3004 ha, IBM code 40MPR01002).",
+  "data_limitation": "IBM statutory returns provide area figures and descriptions but do NOT provide polygon geometries. These features are represented as point markers at approximate locations. Authoritative zone polygons require the approved Mining Plan map.",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Backfilled Old Pit",
+        "type": "reclaimed_area",
+        "area_ha": 0.15,
+        "area_source": "IBM MCDR Inspection Report",
+        "area_classification": "VERIFIED (from statutory return)",
+        "geometry_classification": "APPROXIMATE — no polygon geometry in source; point marker at estimated location",
+        "aoi_status": "PROVISIONAL_CANDIDATE",
+        "aoi_classification": "Candidate Pilot AOI (Provisional)",
+        "authoritative_boundary_status": "NON_AUTHORITATIVE_CANDIDATE",
+        "source_reported_reference_area_ha": 76.409,
+        "calculated_provisional_area_geodesic_ha": 112.853,
+        "calculated_provisional_area_projected_utm44n_ha": 112.78,
+        "datum": "NOT VERIFIED",
+        "note": "17-pillar candidate pilot AOI; not authoritative Government boundary.",
+        "governing_directive": "Parth Review Decision (2026-09-07) — Provisional candidate for Day 2 processing only; not authoritative government boundary.",
+        "leasehold_separation": "This AOI (Bharveli-Awalajhari, 76.409 ha source-reported) must NOT be merged with the Main Balaghat Mine lease (182.3004 ha, IBM code 40MPR01002)."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2356,
+          21.8569
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Mineral Reject Dump Area",
+        "type": "active_dump",
+        "land_put_to_use_ha": 58.928,
+        "area_source": "IBM MCDR Inspection Report — total land put to use",
+        "area_note": "58.928 ha is the total land put to use figure, not necessarily the dump footprint alone.",
+        "area_classification": "VERIFIED (from statutory return, but interpretation of what 58.928 ha encompasses is uncertain)",
+        "geometry_classification": "APPROXIMATE — no polygon geometry in source",
+        "aoi_status": "PROVISIONAL_CANDIDATE",
+        "aoi_classification": "Candidate Pilot AOI (Provisional)",
+        "authoritative_boundary_status": "NON_AUTHORITATIVE_CANDIDATE",
+        "source_reported_reference_area_ha": 76.409,
+        "calculated_provisional_area_geodesic_ha": 112.853,
+        "calculated_provisional_area_projected_utm44n_ha": 112.78,
+        "datum": "NOT VERIFIED",
+        "note": "17-pillar candidate pilot AOI; not authoritative Government boundary.",
+        "governing_directive": "Parth Review Decision (2026-09-07) — Provisional candidate for Day 2 processing only; not authoritative government boundary.",
+        "leasehold_separation": "This AOI (Bharveli-Awalajhari, 76.409 ha source-reported) must NOT be merged with the Main Balaghat Mine lease (182.3004 ha, IBM code 40MPR01002)."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.22867,
+          21.85279
+        ]
+      }
+    }
+  ]
+}

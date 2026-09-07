@@ -1,0 +1,95 @@
+{
+  "processing_date": "2026-09-07",
+  "processing_script": "day2_pipeline_runner.py",
+  "author": "Utkarsh (GIS / Remote Sensing — MT3)",
+  "project": "MnSight",
+  "aoi_status": "PROVISIONAL_CANDIDATE",
+  "aoi_classification": "Candidate Pilot AOI (Provisional)",
+  "authoritative_boundary_status": "NON_AUTHORITATIVE_CANDIDATE",
+  "source_reported_reference_area_ha": 76.409,
+  "calculated_provisional_area_geodesic_ha": 112.853,
+  "calculated_provisional_area_projected_utm44n_ha": 112.78,
+  "datum": "NOT VERIFIED",
+  "note": "17-pillar candidate pilot AOI; not authoritative Government boundary.",
+  "governing_directive": "Parth Review Decision (2026-09-07) — Provisional candidate for Day 2 processing only; not authoritative government boundary.",
+  "leasehold_separation": "This AOI (Bharveli-Awalajhari, 76.409 ha source-reported) must NOT be merged with the Main Balaghat Mine lease (182.3004 ha, IBM code 40MPR01002).",
+  "spectral_features": {
+    "ndvi": {
+      "name": "ndvi",
+      "formula": "(B08 - B04) / (B08 + B04)",
+      "bands_required": [
+        "B04",
+        "B08"
+      ],
+      "native_resolution_m": 10,
+      "description": "Normalized Difference Vegetation Index. Environmental/contextual feature for vegetation cover mapping. Not a direct mineral indicator.",
+      "nodata_handling": "Pixels where (B08 + B04) == 0 are set to nodata.",
+      "value_range": [
+        -1.0,
+        1.0
+      ]
+    },
+    "ndwi": {
+      "name": "ndwi",
+      "formula": "(B03 - B08) / (B03 + B08)",
+      "bands_required": [
+        "B03",
+        "B08"
+      ],
+      "native_resolution_m": 10,
+      "description": "Normalized Difference Water Index. Environmental/contextual feature for surface water and moisture mapping. Not a direct mineral indicator.",
+      "nodata_handling": "Pixels where (B03 + B08) == 0 are set to nodata.",
+      "value_range": [
+        -1.0,
+        1.0
+      ]
+    },
+    "iron_oxide_ratio_b04_b02": {
+      "name": "iron_oxide_ratio_b04_b02",
+      "formula": "B04 / B02",
+      "bands_required": [
+        "B02",
+        "B04"
+      ],
+      "native_resolution_m": 10,
+      "description": "Band ratio B04/B02. Spectral proxy sensitive to iron-oxide bearing surfaces. NOT a direct manganese detector. Geological interpretation requires independent geological evidence.",
+      "nodata_handling": "Pixels where B02 == 0 are set to nodata.",
+      "value_range": [
+        0.0,
+        null
+      ]
+    },
+    "clay_hydroxyl_ratio_b11_b12": {
+      "name": "clay_hydroxyl_ratio_b11_b12",
+      "formula": "B11 / B12",
+      "bands_required": [
+        "B11",
+        "B12"
+      ],
+      "native_resolution_m": 20,
+      "description": "Band ratio SWIR1/SWIR2 (B11/B12). Spectral proxy sensitive to hydroxyl/clay-bearing minerals. NOT a confirmed lithological classifier without independent geological evidence.",
+      "nodata_handling": "Pixels where B12 == 0 are set to nodata.",
+      "value_range": [
+        0.0,
+        null
+      ]
+    },
+    "ferrous_proxy_b12_b08": {
+      "name": "ferrous_proxy_b12_b08",
+      "formula": "B12 / B08",
+      "bands_required": [
+        "B12",
+        "B08"
+      ],
+      "native_resolution_m": 20,
+      "description": "Band ratio SWIR2/NIR (B12/B08). Spectral proxy sensitive to ferrous-mineral-bearing surfaces. NOT a confirmed lithological classifier without independent geological evidence.",
+      "nodata_handling": "Pixels where B08 == 0 are set to nodata.",
+      "value_range": [
+        0.0,
+        null
+      ]
+    }
+  },
+  "processing_note": "These are pipeline definitions. Actual raster outputs are generated only when raw Sentinel-2 data is available.",
+  "scientific_constraint": "Spectral features are proxy/predictor features. They are NOT confirmed mineral detectors, confirmed manganese signatures, or proof of mineralization. Geological interpretation requires independent geological evidence."
+}
