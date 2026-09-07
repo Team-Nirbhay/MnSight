@@ -14,6 +14,7 @@ interface TopNavBarProps {
   isDarkMode: boolean;
   onToggleTheme: () => void;
   unacknowledgedAlertsCount: number;
+  showRiskAlert: boolean;
   onOpenNotifications: () => void;
   onOpenHelp: () => void;
 }
@@ -24,6 +25,7 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
   isDarkMode,
   onToggleTheme,
   unacknowledgedAlertsCount,
+  showRiskAlert,
   onOpenNotifications,
   onOpenHelp,
 }) => {
@@ -42,9 +44,11 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
       {/* Upper Bar */}
       <div className="flex items-center justify-between px-4 sm:px-6 py-2 border-b border-[#c7c4d7]/60">
         <div className="flex items-center gap-3">
-          <div
+          <button
+            type="button"
+            aria-label="Go to overview"
             onClick={() => onNavigate('overview')}
-            className="flex items-center gap-2 cursor-pointer group"
+            className="flex items-center gap-2 cursor-pointer group bg-transparent border-0"
           >
             <div className="w-7 h-7 rounded-lg bg-[#4338ca] flex items-center justify-center text-white shadow-xs group-hover:bg-[#2a14b4] transition-colors">
               <Layers className="w-4 h-4" />
@@ -52,7 +56,7 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
             <span className="text-base font-semibold tracking-tight text-[#0b1c30]">
               MnSight
             </span>
-          </div>
+          </button>
           <span className="text-[#464554] text-xs hidden sm:inline-block">/</span>
           <span className="text-[#464554] text-xs hidden md:inline-block">
             Exploration and Production Intelligence
@@ -73,11 +77,11 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
           <div className="flex items-center gap-1 text-[#464554]">
             <button
               onClick={onToggleTheme}
-              aria-label="Toggle Mode"
+              aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
               className="p-1.5 hover:bg-[#eff4ff] rounded transition-colors duration-150"
-              title={isDarkMode ? 'Light Mode' : 'Dark Mode (Cosmetic indicator)'}
+              title={isDarkMode ? 'Dark mode active' : 'Light mode active'}
             >
-              {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {isDarkMode ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
             </button>
             <button
               onClick={onOpenNotifications}
@@ -134,8 +138,11 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
               }`}
             >
               {item.label}
-              {item.id === 'risk' && (
-                <span className="ml-1.5 w-1.5 h-1.5 inline-block rounded-full bg-[#ba1a1a]"></span>
+              {item.id === 'risk' && showRiskAlert && (
+                <span
+                  className="ml-1.5 w-1.5 h-1.5 inline-block rounded-full bg-[#ba1a1a]"
+                  aria-label="Unacknowledged risk alert"
+                ></span>
               )}
             </button>
           );

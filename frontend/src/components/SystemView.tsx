@@ -30,7 +30,7 @@ export const SystemView: React.FC<SystemViewProps> = ({
     setTimeout(() => {
       setDiagnosticsRunning(false);
       setDiagnosticResult('success');
-      onShowToast('All 4 system components passed health verification (Latency: 18ms).');
+      onShowToast('Frontend demonstration checks completed. Live services require backend verification.');
     }, 1200);
   };
 
@@ -63,10 +63,10 @@ export const SystemView: React.FC<SystemViewProps> = ({
         <div className="p-3 bg-emerald-50 border border-emerald-300 rounded-xl text-xs text-emerald-900 flex items-center justify-between shadow-xs">
           <div className="flex items-center gap-2">
             <CheckCircle className="w-4 h-4 text-emerald-600" />
-            <span className="font-semibold">Diagnostics Healthy:</span>
-            <span>All ingest pipelines and machine learning inference services operating within normal latency bounds (&lt;25ms).</span>
+            <span className="font-semibold">Frontend demo check complete:</span>
+            <span>Navigation and prepared fixtures are available. Backend, GIS and model services are not verified here.</span>
           </div>
-          <span className="font-mono text-[11px] text-emerald-800 font-bold">100% OPERATIONAL</span>
+          <span className="font-mono text-[11px] text-emerald-800 font-bold">FRONTEND READY</span>
         </div>
       )}
 
@@ -85,7 +85,7 @@ export const SystemView: React.FC<SystemViewProps> = ({
           </p>
           <div className="pt-2 text-[11px] font-mono text-[#4338ca] flex items-center justify-between border-t border-[#c7c4d7]/60">
             <span>Module: geo_prospectivity_v2</span>
-            <span>Status: Ready</span>
+            <span>Status: Awaiting GIS/API</span>
           </div>
         </div>
 
@@ -101,8 +101,8 @@ export const SystemView: React.FC<SystemViewProps> = ({
             Forecast service is awaiting a validated backend model and agreed API response schema.
           </p>
           <div className="pt-2 text-[11px] font-mono text-[#4338ca] flex items-center justify-between border-t border-[#c7c4d7]/60">
-            <span>Model: mn_runrate_prophet</span>
-            <span>RMSE: ±18.4t</span>
+            <span>Model: supplied by forecast team</span>
+            <span>Metrics: awaiting validation</span>
           </div>
         </div>
 
@@ -115,11 +115,11 @@ export const SystemView: React.FC<SystemViewProps> = ({
             Operational Scenario Optimizer
           </h2>
           <p className="text-xs text-[#565e74] leading-relaxed">
-            Constrained linear optimization solver balancing stockpile blending ratios, haulage cycle routing, and split-shift maintenance scheduling.
+            Planner-facing comparison UI awaiting defensible recommendation rules or model output from the recommendation module.
           </p>
           <div className="pt-2 text-[11px] font-mono text-[#4338ca] flex items-center justify-between border-t border-[#c7c4d7]/60">
-            <span>Solver: simplex_lp_v4</span>
-            <span>Convergence: 99.8%</span>
+            <span>Engine: supplied by recommendation team</span>
+            <span>Status: awaiting validation</span>
           </div>
         </div>
       </div>
@@ -135,25 +135,25 @@ export const SystemView: React.FC<SystemViewProps> = ({
           <div className="flex items-center justify-between p-2 rounded bg-[#f8f9ff] border border-[#c7c4d7]/60">
             <div className="flex items-center gap-2">
               <CheckCircle className="w-4 h-4 text-emerald-600" />
-              <span className="font-semibold text-[#0b1c30]">Balaghat Lease Perimeter Boundaries</span>
+              <span className="font-semibold text-[#0b1c30]">Prepared Demonstration Map Boundaries</span>
             </div>
-            <span className="font-mono text-[#565e74]">GSI Survey Confirmed</span>
+            <span className="font-mono text-[#565e74]">Real GIS layer pending</span>
           </div>
 
           <div className="flex items-center justify-between p-2 rounded bg-[#f8f9ff] border border-[#c7c4d7]/60">
             <div className="flex items-center gap-2">
               <CheckCircle className="w-4 h-4 text-emerald-600" />
-              <span className="font-semibold text-[#0b1c30]">SCADA Crusher & Conveyor Sensor Gateway</span>
+              <span className="font-semibold text-[#0b1c30]">Equipment Telemetry Interface</span>
             </div>
-            <span className="font-mono text-[#565e74]">MQTT 3.1.1 Streaming (1Hz)</span>
+            <span className="font-mono text-[#565e74]">Backend stream pending</span>
           </div>
 
           <div className="flex items-center justify-between p-2 rounded bg-[#f8f9ff] border border-[#c7c4d7]/60">
             <div className="flex items-center gap-2">
               <CheckCircle className="w-4 h-4 text-emerald-600" />
-              <span className="font-semibold text-[#0b1c30]">Statutory Compliance Shortfall Alert Protocol</span>
+              <span className="font-semibold text-[#0b1c30]">Shortfall Alert Presentation</span>
             </div>
-            <span className="font-mono text-[#565e74]">Mandate #OP-2026-B Active</span>
+            <span className="font-mono text-[#565e74]">Demo behavior available</span>
           </div>
 
           <div className="flex items-center justify-between p-2 rounded bg-[#f8f9ff] border border-[#c7c4d7]/60">

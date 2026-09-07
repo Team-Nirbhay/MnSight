@@ -13,6 +13,29 @@
   font-family: 'JetBrains Mono', monospace;
 }
 
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  border-radius: 0.5rem;
+  background: #ffffff;
+  color: #0b1c30;
+  padding: 0.6rem 0.9rem;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+}
+
+.skip-link:focus { top: 1rem; }
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #7c6cff;
+  outline-offset: 2px;
+}
+
 @keyframes pulse-ring {
   0% { transform: scale(0.95); opacity: 0.8; }
   50% { transform: scale(1.15); opacity: 0.3; }
@@ -33,3 +56,51 @@
   );
 }
 
+/* Dashboard-wide dark theme. The existing visual system uses explicit utility
+   colours, so these scoped overrides preserve status colours while converting
+   the neutral surfaces, text, and borders. */
+.dark-simulated {
+  color-scheme: dark;
+  background-color: #08111f !important;
+  color: #e7edf7 !important;
+}
+
+.dark-simulated header,
+.dark-simulated footer,
+.dark-simulated .bg-white,
+.dark-simulated [class*="bg-[#f8f9ff]"],
+.dark-simulated [class*="bg-[#eff4ff]"] {
+  background-color: #101b2d !important;
+}
+
+.dark-simulated [class*="bg-[#dae2fd]"],
+.dark-simulated [class*="bg-[#dce9ff]"] {
+  background-color: #1b2b46 !important;
+}
+
+.dark-simulated [class*="text-[#0b1c30]"],
+.dark-simulated [class*="text-[#464554]"],
+.dark-simulated [class*="text-[#565e74]"] {
+  color: #dce6f5 !important;
+}
+
+.dark-simulated [class*="border-[#c7c4d7]"] {
+  border-color: #35445c !important;
+}
+
+.dark-simulated input,
+.dark-simulated select,
+.dark-simulated option {
+  background-color: #101b2d !important;
+  color: #e7edf7 !important;
+}
+
+.dark-simulated .striped-deficit-pattern {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #3a1720,
+    #3a1720 6px,
+    #501e29 6px,
+    #501e29 12px
+  );
+}

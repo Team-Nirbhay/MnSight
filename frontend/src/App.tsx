@@ -21,7 +21,7 @@ export function App() {
   const [filter, setFilter] = useState<MineFilter>({
     mine: 'Balaghat Block-7',
     region: 'Central Manganese Belt - Madhya Pradesh',
-    period: 'Q1 2026 — Week 11 (Mar 9–15)',
+    period: 'Q1 2026 - Week 11 (Mar 9-15)',
     isDemo: true,
   });
 
@@ -52,7 +52,7 @@ export function App() {
     setFilter({
       mine: 'Balaghat Block-7',
       region: 'Central Manganese Belt - Madhya Pradesh',
-      period: 'Q1 2026 — Week 11 (Mar 9–15)',
+      period: 'Q1 2026 - Week 11 (Mar 9-15)',
       isDemo: true,
     });
     showToast('Filters reset to Balaghat Block-7 baseline.');
@@ -68,9 +68,10 @@ export function App() {
 
   return (
     <div className={`min-h-screen flex flex-col bg-[#f8f9ff] text-[#0b1c30] antialiased ${isDarkMode ? 'dark-simulated' : ''}`}>
+      <a href="#main-content" className="skip-link">Skip to dashboard content</a>
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-12 right-6 z-50 bg-[#0b1c30] text-white text-xs px-4 py-2.5 rounded-lg shadow-xl border border-slate-700 flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2 duration-150">
+        <div role="status" aria-live="polite" className="fixed bottom-12 right-6 z-50 bg-[#0b1c30] text-white text-xs px-4 py-2.5 rounded-lg shadow-xl border border-slate-700 flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2 duration-150">
           <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
           <span>{toastMessage}</span>
         </div>
@@ -92,7 +93,7 @@ export function App() {
       />
 
       {/* Main Container */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 space-y-4">
+      <main id="main-content" tabIndex={-1} className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 space-y-4">
         {/* Contextual Filter Toolbar */}
         <FilterToolbar
           filter={filter}

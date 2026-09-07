@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { SHORTFALL_RISK_MATRIX } from '../data/mockData';
 import { ScreenId } from '../types';
+import { downloadFile, rowsToCsv, rowsToExcelHtml } from '../utils/fileExport';
 import {
   AlertTriangle,
   ShieldAlert,
@@ -36,26 +37,20 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
     );
   };
 
-  const handleExportRiskReport = () => {
-    const reportData = {
-      mineLease: 'Balaghat Block-7',
-      period: 'Q1 2026 / Week 11-12',
-      riskLevel: 'CRITICAL HIGH',
-      projectedDeficitTonnes: 130,
-      targetTonnes: 1000,
-      matrix: SHORTFALL_RISK_MATRIX,
-      complianceStatus: 'Pending Executive Mitigation',
-    };
-    const blob = new Blob([JSON.stringify(reportData, null, 2)], {
-      type: 'application/json',
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'Balaghat_Shortfall_Risk_Screening_Matrix.json';
-    link.click();
-    URL.revokeObjectURL(url);
-    onShowToast('Exported Shortfall Risk Screening Audit Report.');
+  const riskHeaders = ['Mine', 'Period', 'Window', 'Bottleneck Stage', 'Projected Deficit', 'Failure Mode', 'Risk Severity', 'Mitigation Status'];
+  const riskRows = SHORTFALL_RISK_MATRIX.map((row) => [
+    'Balaghat Block-7', 'Q1 2026 / Week 11-12', row.window,
+    row.stage, row.gap, row.failureMode, row.severity, row.mitigationStatus,
+  ]);
+
+  const handleExportRiskCSV = () => {
+    downloadFile(rowsToCsv(riskHeaders, riskRows), 'Balaghat_Shortfall_Risk_Audit.csv', 'text/csv;charset=utf-8');
+    onShowToast('Exported shortfall-risk audit as CSV.');
+  };
+
+  const handleExportRiskExcel = () => {
+    downloadFile(rowsToExcelHtml(riskHeaders, riskRows), 'Balaghat_Shortfall_Risk_Audit.xls', 'application/vnd.ms-excel;charset=utf-8');
+    onShowToast('Exported shortfall-risk audit for Excel.');
   };
 
   return (
@@ -247,11 +242,20 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
             </p>
           </div>
           <button
-            onClick={handleExportRiskReport}
+            onClick={handleExportRiskCSV}
+            type="button"
             className="px-2.5 py-1 bg-white border border-[#c7c4d7] hover:bg-[#eff4ff] text-xs font-medium rounded flex items-center gap-1.5 transition-colors text-[#0b1c30] cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 text-[#565e74]" />
-            <span>Export Audit JSON</span>
+            <span>Audit CSV</span>
+          </button>
+          <button
+            onClick={handleExportRiskExcel}
+            type="button"
+            className="px-2.5 py-1 bg-white border border-[#c7c4d7] hover:bg-[#eff4ff] text-xs font-medium rounded flex items-center gap-1.5 transition-colors text-[#0b1c30] cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5 text-[#565e74]" />
+            <span>Audit Excel</span>
           </button>
         </div>
 

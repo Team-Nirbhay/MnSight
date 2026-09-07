@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { INITIAL_ASSETS, INITIAL_ALERTS } from '../data/mockData';
 import { OperationalAsset, TelemetryAlert, ScreenId } from '../types';
+import { ContentState } from './ContentState';
 import {
   Radio,
   AlertTriangle,
@@ -143,6 +144,7 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search equipment or location..."
+                aria-label="Search equipment or location"
                 className="pl-8 pr-3 py-1 bg-[#f8f9ff] border border-[#c7c4d7] rounded-lg text-xs text-[#0b1c30] focus:outline-hidden w-48 sm:w-64"
               />
             </div>
@@ -166,7 +168,13 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
         </div>
 
         {/* Asset Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        {filteredAssets.length === 0 ? (
+          <ContentState
+            type="empty"
+            title="No equipment found"
+            message="No assets match the selected status and search. Clear the search or choose another status."
+          />
+        ) : <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {filteredAssets.map((asset) => {
             const isAttention = asset.status === 'Attention';
             const isOnline = asset.status === 'Online';
@@ -243,7 +251,7 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
               </div>
             );
           })}
-        </div>
+        </div>}
       </div>
     </div>
   );

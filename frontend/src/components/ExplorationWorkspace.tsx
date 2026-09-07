@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { PROSPECTIVITY_AREAS } from '../data/mockData';
 import { ProspectivityArea } from '../types';
+import { downloadFile, rowsToCsv, rowsToExcelHtml } from '../utils/fileExport';
 import {
   Compass,
   Layers,
@@ -52,46 +53,48 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
     );
   };
 
-  const handleExportGeoJSON = () => {
-    const geoData = {
-      type: 'FeatureCollection',
-      name: `Balaghat_${selectedArea.name}_Prospectivity`,
-      features: [
-        {
-          type: 'Feature',
-          properties: {
-            name: selectedArea.name,
-            code: selectedArea.code,
-            prospectivityScore: Math.round(selectedArea.index * 100),
-            priority: selectedArea.priority,
-            depth: selectedArea.depthEstimate,
-            evidence: selectedArea.evidence,
-          },
-          geometry: {
-            type: 'Polygon',
-            coordinates: [
-              [
-                [80.201, 21.901],
-                [80.215, 21.905],
-                [80.225, 21.895],
-                [80.21, 21.885],
-                [80.201, 21.901],
-              ],
-            ],
-          },
-        },
-      ],
-    };
-    const blob = new Blob([JSON.stringify(geoData, null, 2)], {
-      type: 'application/json',
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `Balaghat_${selectedArea.code}_Prospectivity.geojson`;
-    link.click();
-    URL.revokeObjectURL(url);
-    onShowToast(`Exported ${selectedArea.code} GeoJSON boundary layer.`);
+  const geoHeaders = [
+    'Area Name', 'Area Code', 'Prospectivity Score', 'Priority', 'Confidence',
+    'Location', 'Coordinates', 'Area (km2)', 'Depth Estimate',
+    'Structural Lineaments (%)', 'Magnetic Anomaly (%)',
+    'Geochemical Assays (%)', 'Historical Core Proximity (%)',
+    'Geometry Type', 'Geometry WKT',
+  ];
+  const polygonWkt = 'POLYGON((80.201 21.901, 80.215 21.905, 80.225 21.895, 80.210 21.885, 80.201 21.901))';
+  const geoRows = [[
+    selectedArea.name,
+    selectedArea.code,
+    Math.round(selectedArea.index * 100),
+    selectedArea.priority,
+    selectedArea.confidence,
+    selectedArea.location,
+    selectedArea.coordinates,
+    selectedArea.areaKm2,
+    selectedArea.depthEstimate,
+    selectedArea.evidence.structuralLineaments,
+    selectedArea.evidence.magneticHighAnomaly,
+    selectedArea.evidence.geochemicalAssays,
+    selectedArea.evidence.historicalCoreProximity,
+    'Polygon',
+    polygonWkt,
+  ]];
+
+  const handleExportGeoCSV = () => {
+    downloadFile(
+      rowsToCsv(geoHeaders, geoRows),
+      `Balaghat_${selectedArea.code}_Prospectivity_Geo.csv`,
+      'text/csv;charset=utf-8',
+    );
+    onShowToast(`Exported ${selectedArea.code} geographic data as CSV.`);
+  };
+
+  const handleExportGeoExcel = () => {
+    downloadFile(
+      rowsToExcelHtml(geoHeaders, geoRows),
+      `Balaghat_${selectedArea.code}_Prospectivity_Geo.xls`,
+      'application/vnd.ms-excel;charset=utf-8',
+    );
+    onShowToast(`Exported ${selectedArea.code} geographic data for Excel.`);
   };
 
   return (
@@ -736,17 +739,30 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
               </span>
             </button>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <button
-                onClick={handleExportGeoJSON}
+                onClick={handleExportGeoCSV}
+                type="button"
+                aria-label="Export selected geographic area as CSV"
                 className="py-1.5 px-2 bg-white border border-[#c7c4d7] hover:bg-[#eff4ff] text-xs text-[#0b1c30] font-medium rounded flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5 text-[#565e74]" />
-                <span>Export GeoJSON</span>
+                <span>Geo CSV</span>
+              </button>
+
+              <button
+                onClick={handleExportGeoExcel}
+                type="button"
+                aria-label="Export selected geographic area for Excel"
+                className="py-1.5 px-2 bg-white border border-[#c7c4d7] hover:bg-[#eff4ff] text-xs text-[#0b1c30] font-medium rounded flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5 text-[#565e74]" />
+                <span>Geo Excel</span>
               </button>
 
               <button
                 onClick={() => onOpenDrillPlanModal(selectedArea)}
+                type="button"
                 className="py-1.5 px-2 bg-white border border-[#c7c4d7] hover:bg-[#eff4ff] text-xs text-[#0b1c30] font-medium rounded flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <FileText className="w-3.5 h-3.5 text-[#2a14b4]" />

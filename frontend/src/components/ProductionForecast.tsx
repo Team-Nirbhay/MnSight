@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { WEEKLY_PRODUCTION_DATA } from '../data/mockData';
 import { ScreenId } from '../types';
+import { downloadFile, rowsToCsv, rowsToExcelHtml } from '../utils/fileExport';
 import {
   TrendingDown,
   Download,
@@ -23,9 +24,8 @@ export const ProductionForecast: React.FC<ProductionForecastProps> = ({
 }) => {
   const [selectedWeek, setSelectedWeek] = useState<string>('W12');
 
-  const handleExportCSV = () => {
-    const headers = ['Week', 'Actual (Tonnes)', 'Forecast (Tonnes)', 'Target (Tonnes)', 'Variance (Tonnes)', 'Status'];
-    const rows = WEEKLY_PRODUCTION_DATA.map((d) => [
+  const exportHeaders = ['Week', 'Actual (Tonnes)', 'Forecast (Tonnes)', 'Target (Tonnes)', 'Variance (Tonnes)', 'Status'];
+  const exportRows = WEEKLY_PRODUCTION_DATA.map((d) => [
       d.week,
       d.actual ?? '',
       d.forecast ?? '',
@@ -33,15 +33,23 @@ export const ProductionForecast: React.FC<ProductionForecastProps> = ({
       d.variance,
       d.status,
     ]);
-    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'Balaghat_Block7_Production_RunRate_W01_W14.csv';
-    link.click();
-    URL.revokeObjectURL(url);
+
+  const handleExportCSV = () => {
+    downloadFile(
+      rowsToCsv(exportHeaders, exportRows),
+      'Balaghat_Block7_Production_RunRate_W01_W14.csv',
+      'text/csv;charset=utf-8',
+    );
     onShowToast('Exported Weekly Production Telemetry (CSV).');
+  };
+
+  const handleExportExcel = () => {
+    downloadFile(
+      rowsToExcelHtml(exportHeaders, exportRows),
+      'Balaghat_Block7_Production_RunRate_W01_W14.xls',
+      'application/vnd.ms-excel;charset=utf-8',
+    );
+    onShowToast('Exported Weekly Production Telemetry (Excel).');
   };
 
   return (
@@ -59,10 +67,21 @@ export const ProductionForecast: React.FC<ProductionForecastProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={handleExportCSV}
+            type="button"
+            aria-label="Export production data as CSV"
             className="px-2.5 py-1 bg-white border border-[#c7c4d7] hover:bg-[#eff4ff] text-xs font-medium rounded flex items-center gap-1.5 transition-colors text-[#0b1c30] cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 text-[#565e74]" />
             <span>Export CSV</span>
+          </button>
+          <button
+            onClick={handleExportExcel}
+            type="button"
+            aria-label="Export production data for Excel"
+            className="px-2.5 py-1 bg-white border border-[#c7c4d7] hover:bg-[#eff4ff] text-xs font-medium rounded flex items-center gap-1.5 transition-colors text-[#0b1c30] cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5 text-[#565e74]" />
+            <span>Export Excel</span>
           </button>
           <button
             onClick={() => onNavigate('recommendations')}

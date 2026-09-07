@@ -29,7 +29,7 @@ export const RecommendationsView: React.FC<RecommendationsViewProps> = ({
 
   const handleDispatchPlan = () => {
     setIsDispatched(true);
-    onShowToast(`Mitigation Plan for "${currentScenario.name}" dispatched to Balaghat Shift Operations.`);
+    onShowToast(`"${currentScenario.name}" recorded for planner review (demonstration only).`);
   };
 
   return (
@@ -58,7 +58,9 @@ export const RecommendationsView: React.FC<RecommendationsViewProps> = ({
       {/* Scenario Selection Tabs */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {/* Baseline Card */}
-        <div
+        <button
+          type="button"
+          aria-pressed={activeScenarioId === 'baseline'}
           onClick={() => setActiveScenarioId('baseline')}
           className={`p-4 rounded-xl border text-left cursor-pointer transition-all ${
             activeScenarioId === 'baseline'
@@ -85,10 +87,12 @@ export const RecommendationsView: React.FC<RecommendationsViewProps> = ({
               <span className="font-mono text-base font-bold text-red-700">-130 t</span>
             </div>
           </div>
-        </div>
+        </button>
 
         {/* Scenario A Card */}
-        <div
+        <button
+          type="button"
+          aria-pressed={activeScenarioId === 'scenarioA'}
           onClick={() => setActiveScenarioId('scenarioA')}
           className={`p-4 rounded-xl border text-left cursor-pointer transition-all relative ${
             activeScenarioId === 'scenarioA'
@@ -115,10 +119,12 @@ export const RecommendationsView: React.FC<RecommendationsViewProps> = ({
               <span className="font-mono text-base font-bold text-emerald-800">+40 t</span>
             </div>
           </div>
-        </div>
+        </button>
 
         {/* Scenario B Card */}
-        <div
+        <button
+          type="button"
+          aria-pressed={activeScenarioId === 'scenarioB'}
           onClick={() => setActiveScenarioId('scenarioB')}
           className={`p-4 rounded-xl border text-left cursor-pointer transition-all ${
             activeScenarioId === 'scenarioB'
@@ -145,7 +151,7 @@ export const RecommendationsView: React.FC<RecommendationsViewProps> = ({
               <span className="font-mono text-base font-bold text-emerald-800">+70 t</span>
             </div>
           </div>
-        </div>
+        </button>
       </div>
 
       {/* Main Comparison Section */}
@@ -286,12 +292,12 @@ export const RecommendationsView: React.FC<RecommendationsViewProps> = ({
               {isDispatched ? (
                 <>
                   <CheckCircle className="w-4 h-4 text-emerald-700" />
-                  <span>Mitigation Plan Dispatched & Active</span>
+                  <span>Recorded for Planner Review (Demo)</span>
                 </>
               ) : (
                 <>
                   <Send className="w-3.5 h-3.5" />
-                  <span>Dispatch {currentScenario.name} to Operations</span>
+                  <span>Submit {currentScenario.name} for Planner Review</span>
                 </>
               )}
             </button>
