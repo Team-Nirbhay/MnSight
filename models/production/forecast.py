@@ -1,130 +1,201 @@
 from datetime import timedelta
 import pandas as pd
-from sklearn.ensemble import RandomForestRegressor
 
 from shared.mnsight_io.schemas.forecast import (
     ForecastPoint,
     ProductionForecastResult,
 )
 
+from models.production.xgboost_predictor import (
+    XGBoostProductionPredictor,
+)
+
 
 class ProductionForecaster:
-    def __init__(self, model_version="rf-v1"):
+    def __init__(self, model_version="xgb-v1"):
         self.model_version = model_version
-        self.model = RandomForestRegressor(
-            n_estimators=100,
-            random_state=42,
-            n_jobs=-1
-        )
-        self.is_trained = False
+        self.predictor = XGBoostProductionPredictor()
 
-    def _create_features(self, df):
+    def _create_historical_features(self, df):
         data = df.copy()
-        data["timestamp"] = pd.to_datetime(data["timestamp"])
-        data = data.sort_values("timestamp")
 
-        data["lag_1"] = data["production"].shift(1)
-        data["lag_7"] = data["production"].shift(7)
-        data["rolling_7"] = data["production"].shift(1).rolling(7).mean()
-        data["day_of_week"] = data["timestamp"].dt.dayofweek
-        data["month"] = data["timestamp"].dt.month
-        data["day_of_year"] = data["timestamp"].dt.dayofyear
+        data["record_date"] = pd.to_datetime(data["record_date"])
+        data = data.sort_values("record_date").reset_index(drop=True)
+
+        if "actual_production" not in data.columns:
+            raise ValueError(
+                "Input data must contain actual_production."
+            )
+
+        data["lag_1"] = data["actual_production"].shift(1)
+        data["lag_7"] = data["actual_production"].shift(7)
+
+        data["rolling_7"] = (
+            data["actual_production"]
+            .shift(1)
+            .rolling(7)
+            .mean()
+        )
+
+        data["rolling_30"] = (
+            data["actual_production"]
+            .shift(1)
+            .rolling(30)
+            .mean()
+        )
+
+        data["day_of_week"] = data["record_date"].dt.dayofweek
+        data["month"] = data["record_date"].dt.month
+        data["day_of_year"] = data["record_date"].dt.dayofyear
 
         return data
 
-    def train(self, df):
-        data = self._create_features(df)
-
-        features = [
-            "lag_1",
-            "lag_7",
-            "rolling_7",
-            "day_of_week",
-            "month",
-            "day_of_year",
-        ]
-
-        data = data.dropna(subset=features + ["production"])
-
-        if len(data) < 14:
+    def forecast(self, historical_data, future_data, horizon_days):
+        if horizon_days not in {7, 30, 90}:
             raise ValueError(
-                "At least 14 historical production records are required."
+                "horizon_days must be one of 7, 30, or 90."
             )
 
-        X = data[features]
-        y = data["production"]
+        historical = self._create_historical_features(
+            historical_data
+        )
 
-        self.model.fit(X, y)
-        self.is_trained = True
+        if len(historical) < 30:
+            raise ValueError(
+                "At least 30 historical production records "
+                "are required."
+            )
 
-    def forecast(self, df, horizon_days):
-        if horizon_days not in {7, 30, 90}:
-            raise ValueError("horizon_days must be one of 7, 30, or 90.")
+        required_future_columns = [
+            "record_date",
+            "downtime_hours",
+            "blasting_delay_hours",
+            "working_hours",
+            "rainfall_mm",
+            "temperature_celsius",
+            "soil_moisture_percent",
+        ]
 
-        if not self.is_trained:
-            raise ValueError("Model must be trained before forecasting.")
+        missing_columns = [
+            column
+            for column in required_future_columns
+            if column not in future_data.columns
+        ]
 
-        data = df.copy()
-        data["timestamp"] = pd.to_datetime(data["timestamp"])
-        data = data.sort_values("timestamp")
+        if missing_columns:
+            raise ValueError(
+                f"Future data is missing required columns: "
+                f"{missing_columns}"
+            )
 
-        history = list(data["production"].astype(float))
-        last_date = data["timestamp"].iloc[-1].date()
+        future = future_data.copy()
+
+        future["record_date"] = pd.to_datetime(
+            future["record_date"]
+        )
+
+        future = future.sort_values(
+            "record_date"
+        ).reset_index(drop=True)
+
+        if len(future) < horizon_days:
+            raise ValueError(
+                f"At least {horizon_days} future records "
+                "are required."
+            )
+
+        future = future.iloc[:horizon_days].copy()
+
+        history = list(
+            historical["actual_production"]
+            .astype(float)
+        )
 
         results = []
 
-        for day in range(1, horizon_days + 1):
-            forecast_date = last_date + timedelta(days=day)
+        for index in range(horizon_days):
+            forecast_date = future.iloc[index]["record_date"]
 
             lag_1 = history[-1]
-            lag_7 = history[-7] if len(history) >= 7 else history[0]
-            rolling_7 = sum(history[-7:]) / min(7, len(history))
+            lag_7 = history[-7]
+            rolling_7 = sum(history[-7:]) / 7
+            rolling_30 = sum(history[-30:]) / 30
 
-            features = pd.DataFrame(
-                [{
-                    "lag_1": lag_1,
-                    "lag_7": lag_7,
-                    "rolling_7": rolling_7,
-                    "day_of_week": forecast_date.weekday(),
-                    "month": forecast_date.month,
-                    "day_of_year": forecast_date.timetuple().tm_yday,
-                }]
-            )
+            row = future.iloc[index]
 
-            prediction = float(self.model.predict(features)[0])
-            prediction = max(0.0, prediction)
+            features = {
+                "downtime_hours": float(
+                    row["downtime_hours"]
+                ),
+                "blasting_delay_hours": float(
+                    row["blasting_delay_hours"]
+                ),
+                "working_hours": float(
+                    row["working_hours"]
+                ),
+                "rainfall_mm": float(
+                    row["rainfall_mm"]
+                ),
+                "temperature_celsius": float(
+                    row["temperature_celsius"]
+                ),
+                "soil_moisture_percent": float(
+                    row["soil_moisture_percent"]
+                ),
+                "lag_1": lag_1,
+                "lag_7": lag_7,
+                "rolling_7": rolling_7,
+                "rolling_30": rolling_30,
+                "day_of_week": forecast_date.dayofweek,
+                "month": forecast_date.month,
+                "day_of_year": forecast_date.timetuple().tm_yday,
+            }
+
+            prediction = self.predictor.predict(features)
 
             history.append(prediction)
 
             results.append(
                 ForecastPoint(
-                    date=forecast_date,
-                    predicted_production=prediction
+                    date=forecast_date.date(),
+                    predicted_production=prediction,
                 )
             )
 
         return results
 
-    def predict(self, mine_id, df, horizon_days):
-        if "mine_id" not in df.columns:
-            raise ValueError("Input data must contain mine_id.")
+    def predict(
+        self,
+        mine_id,
+        historical_data,
+        future_data,
+        horizon_days,
+    ):
+        if "mine_id" not in historical_data.columns:
+            raise ValueError(
+                "Historical data must contain mine_id."
+            )
 
-        if mine_id not in df["mine_id"].astype(str).unique():
-            raise ValueError(f"No production data found for mine_id={mine_id}.")
+        mine_id = str(mine_id)
 
-        mine_data = df[
-            df["mine_id"].astype(str) == str(mine_id)
+        mine_data = historical_data[
+            historical_data["mine_id"].astype(str) == mine_id
         ].copy()
 
         if mine_data.empty:
-            raise ValueError("No data available for the requested mine.")
+            raise ValueError(
+                f"No production data found for mine_id={mine_id}."
+            )
 
-        self.train(mine_data)
-        forecast = self.forecast(mine_data, horizon_days)
+        forecast = self.forecast(
+            mine_data,
+            future_data,
+            horizon_days,
+        )
 
         return ProductionForecastResult(
-            mine_id=str(mine_id),
+            mine_id=mine_id,
             horizon_days=horizon_days,
             forecast=forecast,
-            model_version=self.model_version
+            model_version=self.model_version,
         )
