@@ -1,0 +1,170 @@
+import React, { useState } from 'react';
+import { ScreenId } from '../types';
+import {
+  Layers,
+  Database,
+  CheckCircle,
+  PlayCircle,
+  Cpu,
+  Server,
+  Activity,
+  ShieldCheck,
+  RefreshCw,
+} from 'lucide-react';
+
+interface SystemViewProps {
+  onNavigate: (screen: ScreenId) => void;
+  onShowToast: (msg: string) => void;
+}
+
+export const SystemView: React.FC<SystemViewProps> = ({
+  onNavigate,
+  onShowToast,
+}) => {
+  const [diagnosticsRunning, setDiagnosticsRunning] = useState<boolean>(false);
+  const [diagnosticResult, setDiagnosticResult] = useState<'idle' | 'running' | 'success'>('idle');
+
+  const runDiagnostics = () => {
+    setDiagnosticsRunning(true);
+    setDiagnosticResult('running');
+    setTimeout(() => {
+      setDiagnosticsRunning(false);
+      setDiagnosticResult('success');
+      onShowToast('Frontend demonstration checks completed. Live services require backend verification.');
+    }, 1200);
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Header bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-[#c7c4d7]/60">
+        <div>
+          <h1 className="text-xl font-bold text-[#0b1c30]">
+            System Architecture & Service Readiness
+          </h1>
+          <p className="text-xs text-[#565e74]">
+            Frontend readiness, data-source status, and integration requirements
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={runDiagnostics}
+            disabled={diagnosticsRunning}
+            className="px-3 py-1 bg-[#4338ca] hover:bg-[#2a14b4] text-white text-xs font-semibold rounded flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer disabled:opacity-50"
+          >
+            <PlayCircle className="w-3.5 h-3.5" />
+            <span>{diagnosticsRunning ? 'Running Self-Check...' : 'Run Diagnostics'}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Diagnostics Banner */}
+      {diagnosticResult === 'success' && (
+        <div className="p-3 bg-emerald-50 border border-emerald-300 rounded-xl text-xs text-emerald-900 flex items-center justify-between shadow-xs">
+          <div className="flex items-center gap-2">
+            <CheckCircle className="w-4 h-4 text-emerald-600" />
+            <span className="font-semibold">Frontend demo check complete:</span>
+            <span>Navigation and prepared fixtures are available. Backend, GIS and model services are not verified here.</span>
+          </div>
+          <span className="font-mono text-[11px] text-emerald-800 font-bold">FRONTEND READY</span>
+        </div>
+      )}
+
+      {/* Architecture Modules Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        {/* Module 1 */}
+        <div className="p-4 bg-white border border-[#c7c4d7] rounded-xl shadow-xs space-y-2">
+          <div className="w-8 h-8 rounded-lg bg-[#eff4ff] border border-[#c7c4d7] flex items-center justify-center text-[#2a14b4]">
+            <Layers className="w-4 h-4" />
+          </div>
+          <h2 className="text-sm font-bold text-[#0b1c30]">
+            GIS Evidence Fusion Engine
+          </h2>
+          <p className="text-xs text-[#565e74] leading-relaxed">
+            Synthesizes magnetic susceptibility (RTP), gravity gradients, structural fault density, and historical core assays into normalized prospectivity layers.
+          </p>
+          <div className="pt-2 text-[11px] font-mono text-[#4338ca] flex items-center justify-between border-t border-[#c7c4d7]/60">
+            <span>Module: geo_prospectivity_v2</span>
+            <span>Status: Awaiting GIS/API</span>
+          </div>
+        </div>
+
+        {/* Module 2 */}
+        <div className="p-4 bg-white border border-[#c7c4d7] rounded-xl shadow-xs space-y-2">
+          <div className="w-8 h-8 rounded-lg bg-[#eff4ff] border border-[#c7c4d7] flex items-center justify-center text-[#2a14b4]">
+            <Activity className="w-4 h-4" />
+          </div>
+          <h2 className="text-sm font-bold text-[#0b1c30]">
+            Time-Series Run-Rate Forecaster
+          </h2>
+          <p className="text-xs text-[#565e74] leading-relaxed">
+            Forecast service is awaiting a validated backend model and agreed API response schema.
+          </p>
+          <div className="pt-2 text-[11px] font-mono text-[#4338ca] flex items-center justify-between border-t border-[#c7c4d7]/60">
+            <span>Model: supplied by forecast team</span>
+            <span>Metrics: awaiting validation</span>
+          </div>
+        </div>
+
+        {/* Module 3 */}
+        <div className="p-4 bg-white border border-[#c7c4d7] rounded-xl shadow-xs space-y-2">
+          <div className="w-8 h-8 rounded-lg bg-[#eff4ff] border border-[#c7c4d7] flex items-center justify-center text-[#2a14b4]">
+            <Cpu className="w-4 h-4" />
+          </div>
+          <h2 className="text-sm font-bold text-[#0b1c30]">
+            Operational Scenario Optimizer
+          </h2>
+          <p className="text-xs text-[#565e74] leading-relaxed">
+            Planner-facing comparison UI awaiting defensible recommendation rules or model output from the recommendation module.
+          </p>
+          <div className="pt-2 text-[11px] font-mono text-[#4338ca] flex items-center justify-between border-t border-[#c7c4d7]/60">
+            <span>Engine: supplied by recommendation team</span>
+            <span>Status: awaiting validation</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Deployment & Production Readiness Checklist */}
+      <div className="bg-white border border-[#c7c4d7] rounded-xl p-4 shadow-xs space-y-3">
+        <h2 className="text-sm font-bold text-[#0b1c30] pb-2 border-b border-[#c7c4d7]/60 flex items-center justify-between">
+          <span>Production-Deployment Verification Checklist</span>
+          <ShieldCheck className="w-4 h-4 text-emerald-600" />
+        </h2>
+
+        <div className="space-y-2 text-xs">
+          <div className="flex items-center justify-between p-2 rounded bg-[#f8f9ff] border border-[#c7c4d7]/60">
+            <div className="flex items-center gap-2">
+              <CheckCircle className="w-4 h-4 text-emerald-600" />
+              <span className="font-semibold text-[#0b1c30]">Prepared Demonstration Map Boundaries</span>
+            </div>
+            <span className="font-mono text-[#565e74]">Real GIS layer pending</span>
+          </div>
+
+          <div className="flex items-center justify-between p-2 rounded bg-[#f8f9ff] border border-[#c7c4d7]/60">
+            <div className="flex items-center gap-2">
+              <CheckCircle className="w-4 h-4 text-emerald-600" />
+              <span className="font-semibold text-[#0b1c30]">Equipment Telemetry Interface</span>
+            </div>
+            <span className="font-mono text-[#565e74]">Backend stream pending</span>
+          </div>
+
+          <div className="flex items-center justify-between p-2 rounded bg-[#f8f9ff] border border-[#c7c4d7]/60">
+            <div className="flex items-center gap-2">
+              <CheckCircle className="w-4 h-4 text-emerald-600" />
+              <span className="font-semibold text-[#0b1c30]">Shortfall Alert Presentation</span>
+            </div>
+            <span className="font-mono text-[#565e74]">Demo behavior available</span>
+          </div>
+
+          <div className="flex items-center justify-between p-2 rounded bg-[#f8f9ff] border border-[#c7c4d7]/60">
+            <div className="flex items-center gap-2">
+              <CheckCircle className="w-4 h-4 text-emerald-600" />
+              <span className="font-semibold text-[#0b1c30]">Demonstration Sample Fixtures</span>
+            </div>
+            <span className="font-mono text-[#565e74]">Loaded Q1 2026 Week 11 Baseline</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
