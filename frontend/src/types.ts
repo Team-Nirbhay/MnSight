@@ -84,3 +84,35 @@ export interface ScenarioOption {
     description: string;
   }[];
 }
+
+// Mirrors shared/mnsight_io and the backend JSON contract exactly.
+export interface ForecastPoint {
+  date: string;
+  predicted_production: number;
+}
+
+export interface ProductionForecastResult {
+  mine_id: string;
+  horizon_days: 7 | 30 | 90;
+  forecast: ForecastPoint[];
+  model_version: string;
+  schema_version: string;
+}
+
+export interface ShortfallResult {
+  mine_id: string;
+  target: number | null;
+  forecast: number | null;
+  shortfall: number | null;
+  status: 'NO_SHORTFALL' | 'SHORTFALL' | null;
+  risk_level: 'LOW' | 'MEDIUM' | 'HIGH' | null;
+  shortfall_probability: number | null;
+  drivers: string[];
+  schema_version: string;
+}
+
+export interface ApiErrorResponse {
+  error: string;
+  message: string;
+  schema_version: string;
+}

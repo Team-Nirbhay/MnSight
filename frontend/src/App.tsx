@@ -119,6 +119,7 @@ export function App() {
           <ProductionForecast
             onNavigate={(screen) => setCurrentScreen(screen)}
             onShowToast={showToast}
+            mineId={filter.mine === 'Balaghat Block-7' ? 'M01' : null}
           />
         )}
 
@@ -128,6 +129,7 @@ export function App() {
             onShowToast={showToast}
             riskAcknowledged={!riskAlertActive}
             onRiskAcknowledged={(acknowledged) => setRiskAlertActive(!acknowledged)}
+            mineId={filter.mine === 'Balaghat Block-7' ? 'M01' : null}
           />
         )}
 
@@ -156,7 +158,12 @@ export function App() {
       </main>
 
       {/* Global Footer */}
-      <Footer onQuickNav={(screen) => setCurrentScreen(screen)} />
+      <Footer
+        onQuickNav={(screen) => setCurrentScreen(screen)}
+        mine={filter.mine}
+        region={filter.region}
+        period={filter.period}
+      />
 
       {/* Modals */}
       <DrillPlanModal

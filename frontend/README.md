@@ -38,6 +38,17 @@ Filters have accessible names, status changes are announced, and interactive con
 
 Before connecting an endpoint, obtain its method, URL, query parameters, response example, empty-response schema, controlled-error schema, units, date format and identifier fields. No frontend secrets are required.
 
+### Frozen forecast/risk contract (v1.0)
+
+- Local backend: `http://localhost:8000`
+- Forecast: `GET /api/forecast/{mine_id}?horizon_days=7`
+- Risk: `GET /api/risk/{mine_id}`
+- Pilot mine: `M01`; other mine IDs remain unregistered and are not hard-coded.
+- Production unit: `tonnes/day`.
+- JSON keeps the shared `mnsight_io` `snake_case` field names.
+- The 7-day forecast is the active MVP path. The UI reserves 30/90-day options until those backend outputs are available.
+- Live and fallback responses use the same TypeScript data structures.
+
 ## Frontend completion boundary
 
 The independent frontend includes all required dashboard views, mine/region/period controls, responsive laptop layout, light/dark themes, keyboard-visible focus, accessible modal semantics, empty/error states, risk acknowledgement, and CSV/Excel-compatible exports. Geo exports flatten coordinates into WKT so they can be opened in common spreadsheet software.

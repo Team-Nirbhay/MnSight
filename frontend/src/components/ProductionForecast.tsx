@@ -1,6 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { WEEKLY_PRODUCTION_DATA } from '../data/mockData';
-import { ScreenId } from '../types';
+import { FALLBACK_FORECAST } from '../data/contractFallback';
+import { ProductionForecastResult, ScreenId } from '../types';
+import { loadProductionForecast } from '../services/dashboardApi';
+import { ContentState } from './ContentState';
 import { downloadFile, rowsToCsv, rowsToExcelHtml } from '../utils/fileExport';
 import {
   TrendingDown,
@@ -16,13 +19,33 @@ import {
 interface ProductionForecastProps {
   onNavigate: (screen: ScreenId) => void;
   onShowToast: (msg: string) => void;
+  mineId: string | null;
 }
 
 export const ProductionForecast: React.FC<ProductionForecastProps> = ({
   onNavigate,
   onShowToast,
+  mineId,
 }) => {
   const [selectedWeek, setSelectedWeek] = useState<string>('W12');
+  const [horizonDays] = useState<7 | 30 | 90>(7);
+  const [contractForecast, setContractForecast] = useState<ProductionForecastResult>(FALLBACK_FORECAST);
+  const [contractMode, setContractMode] = useState<'live' | 'demo'>('demo');
+  const [contractError, setContractError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!mineId) return;
+    let active = true;
+    setContractError(null);
+    void loadProductionForecast(mineId, horizonDays)
+      .then((result) => {
+        if (!active) return;
+        setContractForecast(result.data);
+        setContractMode(result.mode);
+      })
+      .catch((error: Error) => active && setContractError(error.message));
+    return () => { active = false; };
+  }, [mineId, horizonDays]);
 
   const exportHeaders = ['Week', 'Actual (Tonnes)', 'Forecast (Tonnes)', 'Target (Tonnes)', 'Variance (Tonnes)', 'Status'];
   const exportRows = WEEKLY_PRODUCTION_DATA.map((d) => [
@@ -92,6 +115,36 @@ export const ProductionForecast: React.FC<ProductionForecastProps> = ({
           </button>
         </div>
       </div>
+
+      <section className="bg-white border border-[#c7c4d7] rounded-xl p-4 shadow-xs space-y-3" aria-label="MVP forecast API contract">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-semibold text-[#0b1c30]">Contract Forecast - {mineId ?? 'Mine not registered'}</h2>
+            <p className="text-xs text-[#565e74]">Exact mnsight_io response shape | tonnes/day | schema {contractForecast.schema_version}</p>
+          </div>
+          <div className="flex items-center gap-2" aria-label="Forecast horizon">
+            {([7, 30, 90] as const).map((days) => (
+              <button key={days} type="button" disabled={days !== 7} aria-pressed={days === horizonDays} title={days === 7 ? 'MVP forecast horizon' : 'Awaiting backend output'} className={`rounded px-2.5 py-1 text-xs font-semibold ${days === 7 ? 'bg-[#4338ca] text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}`}>{days} days</button>
+            ))}
+            <span className={`rounded px-2 py-1 text-[10px] font-bold ${contractMode === 'live' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}`}>{contractMode === 'live' ? 'LIVE API' : 'DEMO FALLBACK'}</span>
+          </div>
+        </div>
+        {!mineId ? (
+          <ContentState type="empty" title="Mine ID not registered" message="Only pilot mine M01 is confirmed. Select Balaghat Block-7 or wait for the backend mine registry." />
+        ) : contractError ? (
+          <ContentState type="error" message={contractError} />
+        ) : contractForecast.forecast.length === 0 ? (
+          <ContentState type="empty" title="No forecast available" message="The API returned a valid empty forecast. No chart points were fabricated." />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead><tr className="border-b border-[#c7c4d7] text-left text-[#565e74]"><th className="p-2">Date</th><th className="p-2">Predicted production</th></tr></thead>
+              <tbody>{contractForecast.forecast.map((point) => <tr key={point.date} className="border-b border-[#c7c4d7]/40"><td className="p-2 font-mono">{point.date}</td><td className="p-2 font-mono font-semibold">{point.predicted_production.toLocaleString()} tonnes/day</td></tr>)}</tbody>
+            </table>
+            <p className="mt-2 text-[11px] text-[#565e74]">Model: {contractForecast.model_version} | Horizon: {contractForecast.horizon_days} days</p>
+          </div>
+        )}
+      </section>
 
       {/* Top 5 Metric Cards */}
       <section
