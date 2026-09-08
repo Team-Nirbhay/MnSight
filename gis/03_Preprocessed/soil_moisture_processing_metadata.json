@@ -1,0 +1,8 @@
+{
+  "layer_name": "surface_soil_moisture",
+  "status": "DATA GAP / PENDING ACQUISITION",
+  "epistemic_classification": "UNRESOLVED_ACQUISITION",
+  "description": "Statutory ground soil moisture series for Balaghat lease.",
+  "reason_unobtained": "Local statutory soil moisture records require on-site mining inspection reports. No direct statutory soil moisture dataset is available in public records. Synthetic data is strictly PROHIBITED.",
+  "mitigation": "Marked as null in feature grid."
+}
