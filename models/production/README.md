@@ -2,17 +2,46 @@
 
 ## Overview
 
-This module predicts future manganese production using an XGBoost regression model.
+This module predicts manganese production using an XGBoost regression model.
 
-The model uses historical production information together with operational and environmental factors to estimate production for future days.
+The model uses historical production information together with operational
+and environmental factors to estimate production for future dates.
+
+The production forecasting pipeline supports 7-day, 30-day, and 90-day
+forecast horizons.
+
+## Mine
+
+The current validated mine identifier is:
+
+- `M01` — Bharveli–Awalajhari pilot mine, Balaghat, Madhya Pradesh
+
+No other mine IDs are currently validated by this module.
+
+## Production Unit
+
+All production quantities use:
+
+**tonnes**
+
+This applies to:
+
+- `predicted_production`
+- `target`
+- `forecast`
+- `shortfall`
 
 ## Dataset
 
-Dataset:
+Processed dataset:
 
-`balaghat_moil_ml_training_dataset_500_50pct_zero_adjusted_again.xlsx`
+`data/processed/balaghat_moil_ml_training_dataset_500_50pct_zero_adjusted_again.xlsx`
 
-The dataset contains 1000 daily records from Balaghat MOIL.
+Sheet:
+
+`Clean_Dataset`
+
+The processed dataset contains 1000 daily records from Balaghat MOIL.
 
 ### Target
 
@@ -36,11 +65,32 @@ The model uses the following features:
 - `month`
 - `day_of_year`
 
+## Dataset Provenance
+
+The model uses the processed dataset provided in:
+
+`data/processed/balaghat_moil_ml_training_dataset_500_50pct_zero_adjusted_again.xlsx`
+
+The filename indicates that a 50% zero-adjustment preprocessing step was
+applied during dataset preparation.
+
+The exact transformation represented by the 50% zero-adjustment should be
+treated as preprocessing provenance and should not be inferred from the
+filename alone.
+
+The production forecasting module consumes the processed dataset as
+provided and does not perform an additional zero-adjustment during
+forecasting.
+
 ## Model
 
 Algorithm:
 
 **XGBoost Regressor**
+
+Model version:
+
+`xgb-v1`
 
 Main parameters:
 
@@ -52,6 +102,10 @@ Main parameters:
 - `colsample_bytree = 0.8`
 - `random_state = 42`
 
+Saved model:
+
+`models/production/production_xgboost.json`
+
 ## Training Method
 
 The data is split chronologically:
@@ -59,49 +113,139 @@ The data is split chronologically:
 - 80% — training data
 - 20% — testing data
 
-A chronological split is used because production forecasting is a time-series problem. Future records must not be used to train the model before testing.
+A chronological split is used because production forecasting is a
+time-series problem. Future records must not be used to train the model
+before testing.
 
-## Model Performance
+## Forecast Horizons
 
-Test-set performance:
+The production forecasting module supports:
 
-| Metric | Result |
-|---|---:|
-| MAE | 157.39 tonnes |
-| RMSE | 191.85 tonnes |
-| R² | 0.8278 |
+- 7 days
+- 30 days
+- 90 days
 
-### Interpretation
+The existing `ProductionForecastResult` schema restricts
+`horizon_days` to these values.
 
-The model achieved an R² score of **0.8278**, meaning it explains approximately **82.78% of the variation in production** on the held-out test data.
+## Future Forecast Inputs
 
-MAE of **157.39 tonnes** means that the model's predictions were off by about 157 tonnes on average on the test set.
+For actual future forecasting, the backend/data layer must supply the
+following inputs for each future date:
 
-## Files
+- `record_date`
+- `downtime_hours`
+- `blasting_delay_hours`
+- `working_hours`
+- `rainfall_mm`
+- `temperature_celsius`
+- `soil_moisture_percent`
 
-### `train_xgboost.py`
+The ML module does not generate future operational or environmental inputs.
 
-Trains the XGBoost production forecasting model using the cleaned dataset.
+These values are expected to come from authoritative operational and
+environmental data sources connected through the backend/data layer.
 
-### `xgboost_predictor.py`
+Examples of source responsibilities include:
 
-Loads the trained XGBoost model and provides predictions.
+- Equipment/production systems → downtime and working-hour information
+- Blasting/operations systems → blasting delay information
+- Weather forecast data → rainfall and temperature
+- Environmental/forecast data → soil moisture
 
-### `forecast.py`
+These external integrations are not part of the current ML module.
 
-Provides the production forecasting logic for 7, 30, or 90 day horizons.
+## Recursive Future Features
 
-### `production_xgboost.json`
+The model also requires historical production-derived features:
 
-Saved trained XGBoost model.
+- `lag_1`
+- `lag_7`
+- `rolling_7`
+- `rolling_30`
 
-### `evaluate.py`
+These features are generated internally by `ProductionForecaster`.
 
-Contains model evaluation functions.
+For a future date:
 
-## Training the Model
+- `lag_1` = most recent production value
+- `lag_7` = production value seven positions earlier
+- `rolling_7` = mean of the previous seven production values
+- `rolling_30` = mean of the previous thirty production values
 
-Run from the project root:
+The rolling features use only values available before the prediction date.
 
-```bash
-python -m models.production.train_xgboost
+During multi-day forecasting, predictions are generated sequentially.
+
+After each prediction, the predicted production value is appended to the
+production history and can be used to calculate recursive lag and rolling
+features for subsequent forecast dates.
+
+Therefore, the backend does not need to calculate these four features
+itself.
+
+## Backtesting
+
+The current 7-day, 30-day, and 90-day forecast tests use historical
+dataset-tail backtesting.
+
+For each horizon, the final N records of the processed dataset are withheld
+from the historical production sequence and supplied as future operational
+and environmental inputs.
+
+This validates:
+
+- forecast generation
+- forecast length
+- forecast dates
+- recursive feature generation
+- integration with the forecasting pipeline
+
+Because the records are already known historical observations, these tests
+are **backtests**, not validation on genuinely unknown future operational
+or weather conditions.
+
+## Production Forecast Output
+
+The forecasting module returns the existing shared
+`ProductionForecastResult` structure.
+
+Example:
+
+```json
+{
+  "schema_version": "1.0",
+  "mine_id": "M01",
+  "horizon_days": 7,
+  "forecast": [
+    {
+      "date": "2026-09-20",
+      "predicted_production": 4721.73
+    },
+    {
+      "date": "2026-09-21",
+      "predicted_production": 3700.40
+    },
+    {
+      "date": "2026-09-22",
+      "predicted_production": 4306.81
+    },
+    {
+      "date": "2026-09-23",
+      "predicted_production": 4516.18
+    },
+    {
+      "date": "2026-09-24",
+      "predicted_production": 4461.34
+    },
+    {
+      "date": "2026-09-25",
+      "predicted_production": 4359.76
+    },
+    {
+      "date": "2026-09-26",
+      "predicted_production": 3945.82
+    }
+  ],
+  "model_version": "xgb-v1"
+}

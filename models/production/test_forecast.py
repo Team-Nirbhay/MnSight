@@ -1,60 +1,95 @@
+from pathlib import Path
+
 import pandas as pd
+import pytest
 
 from models.production.forecast import ProductionForecaster
+from shared.mnsight_io.schemas.forecast import ProductionForecastResult
+
 
 DATA_PATH = (
-    "data/processed/"
-    "balaghat_moil_ml_training_dataset_500_50pct_zero_adjusted_again.xlsx"
+    Path(__file__).resolve().parents[2]
+    / "data"
+    / "processed"
+    / "balaghat_moil_ml_training_dataset_500_50pct_zero_adjusted_again.xlsx"
 )
 
-df = pd.read_excel(
-    DATA_PATH,
-    sheet_name="Clean_Dataset"
-)
 
-df["record_date"] = pd.to_datetime(df["record_date"])
-df = df.sort_values("record_date").reset_index(drop=True)
-
-print("=" * 60)
-print("MnSight - XGBoost Production Forecast Test")
-print("=" * 60)
-
-while True:
-    try:
-        horizon_days = int(
-            input("\nEnter forecast horizon (7, 30, or 90): ")
-        )
-
-        if horizon_days in {7, 30, 90}:
-            break
-
-        print("Please enter only 7, 30, or 90.")
-
-    except ValueError:
-        print("Please enter a valid number.")
-
-historical_data = df.iloc[:-horizon_days].copy()
-future_data = df.iloc[-horizon_days:].copy()
-
-forecaster = ProductionForecaster()
-
-forecast = forecaster.forecast(
-    historical_data=historical_data,
-    future_data=future_data,
-    horizon_days=horizon_days
-)
-
-print()
-print("=" * 60)
-print(f"{horizon_days}-DAY FORECAST")
-print("=" * 60)
-
-for point in forecast:
-    print(
-        f"{point.date} -> "
-        f"{point.predicted_production:.2f} tonnes"
+@pytest.fixture
+def dataset():
+    return pd.read_excel(
+        DATA_PATH,
+        sheet_name="Clean_Dataset",
     )
 
-print("=" * 60)
-print("Forecast test completed successfully")
-print("=" * 60)
+
+@pytest.mark.parametrize("horizon", [7, 30, 90])
+def test_forecast_horizon(dataset, horizon):
+    historical_data = dataset.iloc[:-horizon].copy()
+    future_data = dataset.iloc[-horizon:].copy()
+
+    forecaster = ProductionForecaster(
+        model_version="xgb-v1"
+    )
+
+    forecast_points = forecaster.forecast(
+        historical_data=historical_data,
+        future_data=future_data,
+        horizon_days=horizon,
+    )
+
+    assert len(forecast_points) == horizon
+
+    expected_dates = (
+        pd.to_datetime(future_data["record_date"])
+        .dt.date
+        .tolist()
+    )
+
+    actual_dates = [
+        point.date
+        for point in forecast_points
+    ]
+
+    assert actual_dates == expected_dates
+
+    assert all(
+        point.predicted_production >= 0
+        for point in forecast_points
+    )
+
+
+@pytest.mark.parametrize("horizon", [7, 30, 90])
+def test_production_forecast_result(dataset, horizon):
+    historical_data = dataset.iloc[:-horizon].copy()
+    future_data = dataset.iloc[-horizon:].copy()
+
+    historical_data["mine_id"] = "M01"
+
+    forecaster = ProductionForecaster(
+        model_version="xgb-v1"
+    )
+
+    result = forecaster.predict(
+        mine_id="M01",
+        historical_data=historical_data,
+        future_data=future_data,
+        horizon_days=horizon,
+    )
+
+    assert isinstance(
+        result,
+        ProductionForecastResult,
+    )
+
+    assert result.schema_version == "1.0"
+    assert result.mine_id == "M01"
+    assert result.horizon_days == horizon
+    assert result.model_version == "xgb-v1"
+
+    assert len(result.forecast) == horizon
+
+    assert all(
+        point.predicted_production >= 0
+        for point in result.forecast
+    )

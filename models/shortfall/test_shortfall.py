@@ -11,11 +11,11 @@ def test_target_unavailable():
         target=None,
     )
 
-    assert result["available"] is False
-    assert result["mine_id"] == "M01"
-    assert result["target"] is None
-    assert result["forecast"] == 4300.0
-    assert result["shortfall"] is None
+    assert result.available is False
+    assert result.mine_id == "M01"
+    assert result.target is None
+    assert result.forecast == 4300.0
+    assert result.shortfall is None
 
 
 def test_shortfall():

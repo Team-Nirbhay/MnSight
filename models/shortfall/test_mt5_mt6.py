@@ -4,6 +4,10 @@ import pandas as pd
 
 from models.production.forecast import ProductionForecaster
 from models.shortfall.shortfall import predict_shortfall
+from shared.mnsight_io.schemas.shortfall import (
+    ShortfallResult,
+    ShortfallStatus,
+)
 
 
 DATA_PATH = (
@@ -14,13 +18,18 @@ DATA_PATH = (
 )
 
 
-def main():
-    data = pd.read_excel(DATA_PATH, sheet_name="Clean_Dataset")
+def test_mt5_mt6_shortfall_integration():
+    data = pd.read_excel(
+        DATA_PATH,
+        sheet_name="Clean_Dataset",
+    )
 
     historical_data = data.iloc[:-7].copy()
     future_data = data.iloc[-7:].copy()
 
-    forecaster = ProductionForecaster(model_version="xgb-v1")
+    forecaster = ProductionForecaster(
+        model_version="xgb-v1"
+    )
 
     forecast_points = forecaster.forecast(
         historical_data=historical_data,
@@ -28,24 +37,36 @@ def main():
         horizon_days=7,
     )
 
-    print("\nMT5 → MT6 Integration Test")
-    print("=" * 40)
+    assert len(forecast_points) == 7
 
     for point in forecast_points:
-        result = predict_shortfall(
+        unavailable = predict_shortfall(
             forecast=point.predicted_production,
             mine_id="M01",
             target=None,
         )
 
-        print(
-            f"{point.date} | "
-            f"Forecast: {point.predicted_production:.2f} tonnes | "
-            f"MT6: target unavailable"
+        assert unavailable.available is False
+        assert unavailable.mine_id == "M01"
+        assert unavailable.forecast == point.predicted_production
+        assert unavailable.shortfall is None
+
+        test_target = point.predicted_production + 500.0
+
+        result = predict_shortfall(
+            forecast=point.predicted_production,
+            mine_id="M01",
+            target=test_target,
         )
 
-    print("\nIntegration test passed.")
+        assert isinstance(result, ShortfallResult)
+        assert result.mine_id == "M01"
+        assert result.target == test_target
+        assert result.forecast == point.predicted_production
+        assert result.shortfall == 500.0
+        assert result.status == ShortfallStatus.SHORTFALL
 
 
 if __name__ == "__main__":
-    main()
+    test_mt5_mt6_shortfall_integration()
+    print("MT5 -> MT6 integration test passed.")
