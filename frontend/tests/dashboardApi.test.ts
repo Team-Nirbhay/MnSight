@@ -38,6 +38,22 @@ test('missing backend uses contract-compatible forecast fallback', async () => {
   assert.equal(result.data.mine_id, 'M01');
   assert.equal(result.data.schema_version, '1.0');
   assert.equal(result.data.horizon_days, 7);
+  assert.equal(result.data.model_version, 'xgb-v1');
+  assert.deepEqual(result.data.forecast[0], {
+    date: '2026-09-20',
+    predicted_production: 4721.73,
+  });
+});
+
+test('fallback risk remains unavailable without an authoritative target', async () => {
+  const result = await loadShortfallRisk('M01', '');
+  assert.equal(result.mode, 'demo');
+  assert.equal(result.data.target, null);
+  assert.equal(result.data.forecast, null);
+  assert.equal(result.data.shortfall, null);
+  assert.equal(result.data.status, null);
+  assert.equal(result.data.risk_level, null);
+  assert.deepEqual(result.data.drivers, []);
 });
 
 test('controlled backend error is not hidden by fallback data', async () => {

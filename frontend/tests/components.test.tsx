@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { ContentState } from '../src/components/ContentState';
 import { FilterToolbar } from '../src/components/FilterToolbar';
 import { TopNavBar } from '../src/components/TopNavBar';
+import { ProductionForecast } from '../src/components/ProductionForecast';
 
 test('empty and error states expose meaningful live regions', () => {
   const empty = renderToStaticMarkup(<ContentState type="empty" />);
@@ -51,4 +52,19 @@ test('filter toolbar provides labelled mine, region and period controls', () => 
   assert.match(html, /aria-label="Select region"/);
   assert.match(html, /aria-label="Select reporting period"/);
   assert.match(html, /Demonstration data/);
+});
+
+test('validated forecast displays tonnes per day without inventing a target', () => {
+  const html = renderToStaticMarkup(
+    <ProductionForecast
+      mineId="M01"
+      onNavigate={() => undefined}
+      onShowToast={() => undefined}
+    />,
+  );
+
+  assert.match(html, /4,721\.73 tonnes\/day/);
+  assert.match(html, /Target and shortfall unavailable/);
+  assert.doesNotMatch(html, /1,000/);
+  assert.doesNotMatch(html, /-130/);
 });

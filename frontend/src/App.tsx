@@ -30,7 +30,7 @@ export function App() {
   const [drillPlanArea, setDrillPlanArea] = useState<ProspectivityArea | null>(null);
   const [isHelpOpen, setIsHelpOpen] = useState<boolean>(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState<boolean>(false);
-  const [riskAlertActive, setRiskAlertActive] = useState(true);
+  const [riskAlertActive, setRiskAlertActive] = useState(false);
   const [connection, setConnection] = useState<DashboardConnectionState>({ mode: 'loading', message: 'Checking the configured data source…' });
   const refreshConnection = useCallback(async () => { setConnection({ mode: 'loading', message: 'Checking the configured data source…' }); setConnection(await checkDashboardApi()); }, []);
   useEffect(() => { void refreshConnection(); }, [refreshConnection, filter.mine, filter.region, filter.period]);

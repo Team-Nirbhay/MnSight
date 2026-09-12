@@ -81,7 +81,7 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h1 className="text-sm font-semibold text-[#0b1c30]">Contract Shortfall Risk - {mineId ?? 'Mine not registered'}</h1>
-            <p className="text-xs text-[#565e74]">Exact mnsight_io response shape | tonnes/day | schema {contractRisk.schema_version}</p>
+            <p className="text-xs text-[#565e74]">Exact mnsight_io response shape | schema {contractRisk.schema_version}</p>
           </div>
           <span className={`rounded px-2 py-1 text-[10px] font-bold ${contractMode === 'live' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}`}>{contractMode === 'live' ? 'LIVE API' : 'DEMO FALLBACK'}</span>
         </div>
@@ -102,7 +102,7 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
           </div>
         )}
       </section>
-      {mineId && (
+      {mineId && contractRisk.status !== null && contractRisk.target !== null && contractRisk.forecast !== null && contractRisk.shortfall !== null && (
         <>
       {/* Critical Risk Alert Banner */}
       <div className="p-3.5 bg-red-50/90 border border-red-300 rounded-xl flex items-start justify-between gap-3 shadow-xs">
