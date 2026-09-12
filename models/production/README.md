@@ -20,16 +20,15 @@ No other mine IDs are currently validated by this module.
 
 ## Production Unit
 
-All production quantities use:
+The production forecast display unit is:
 
-**tonnes**
+**tonnes/day**
 
 This applies to:
 
-- `predicted_production`
-- `target`
-- `forecast`
-- `shortfall`
+- `predicted_production` — predicted production in tonnes/day
+
+The `target`, `shortfall`, `shortfall %`, and `risk` values remain unavailable until the backend provides an authoritative horizon-specific target. The frontend must not derive a target from the 150,000 TPA annual capacity benchmark.
 
 ## Dataset
 
