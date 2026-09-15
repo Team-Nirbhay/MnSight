@@ -1,6 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { WEEKLY_PRODUCTION_DATA } from '../data/mockData';
-import { ScreenId } from '../types';
+import { FALLBACK_FORECAST } from '../data/contractFallback';
+import { ProductionForecastResult, ScreenId } from '../types';
+import { loadProductionForecast } from '../services/dashboardApi';
+import { ContentState } from './ContentState';
 import { downloadFile, rowsToCsv, rowsToExcelHtml } from '../utils/fileExport';
 import {
   TrendingDown,
@@ -16,40 +19,61 @@ import {
 interface ProductionForecastProps {
   onNavigate: (screen: ScreenId) => void;
   onShowToast: (msg: string) => void;
+  mineId: string | null;
 }
 
 export const ProductionForecast: React.FC<ProductionForecastProps> = ({
   onNavigate,
   onShowToast,
+  mineId,
 }) => {
   const [selectedWeek, setSelectedWeek] = useState<string>('W12');
+  const [horizonDays] = useState<7 | 30 | 90>(7);
+  const [contractForecast, setContractForecast] = useState<ProductionForecastResult>(FALLBACK_FORECAST);
+  const [contractMode, setContractMode] = useState<'live' | 'demo'>('demo');
+  const [contractError, setContractError] = useState<string | null>(null);
+  const hasAuthoritativeTarget = false;
 
-  const exportHeaders = ['Week', 'Actual (Tonnes)', 'Forecast (Tonnes)', 'Target (Tonnes)', 'Variance (Tonnes)', 'Status'];
-  const exportRows = WEEKLY_PRODUCTION_DATA.map((d) => [
-      d.week,
-      d.actual ?? '',
-      d.forecast ?? '',
-      d.target,
-      d.variance,
-      d.status,
-    ]);
+  useEffect(() => {
+    if (!mineId) return;
+    let active = true;
+    setContractError(null);
+    void loadProductionForecast(mineId, horizonDays)
+      .then((result) => {
+        if (!active) return;
+        setContractForecast(result.data);
+        setContractMode(result.mode);
+      })
+      .catch((error: Error) => active && setContractError(error.message));
+    return () => { active = false; };
+  }, [mineId, horizonDays]);
+
+  const exportHeaders = ['Date', 'Predicted production (tonnes/day)', 'Mine ID', 'Horizon days', 'Model version', 'Schema version'];
+  const exportRows = contractForecast.forecast.map((point) => [
+    point.date,
+    point.predicted_production,
+    contractForecast.mine_id,
+    contractForecast.horizon_days,
+    contractForecast.model_version,
+    contractForecast.schema_version,
+  ]);
 
   const handleExportCSV = () => {
     downloadFile(
       rowsToCsv(exportHeaders, exportRows),
-      'Balaghat_Block7_Production_RunRate_W01_W14.csv',
+      'M01_Validated_7_Day_Production_Forecast.csv',
       'text/csv;charset=utf-8',
     );
-    onShowToast('Exported Weekly Production Telemetry (CSV).');
+    onShowToast('Exported validated production forecast (CSV).');
   };
 
   const handleExportExcel = () => {
     downloadFile(
       rowsToExcelHtml(exportHeaders, exportRows),
-      'Balaghat_Block7_Production_RunRate_W01_W14.xls',
+      'M01_Validated_7_Day_Production_Forecast.xls',
       'application/vnd.ms-excel;charset=utf-8',
     );
-    onShowToast('Exported Weekly Production Telemetry (Excel).');
+    onShowToast('Exported validated production forecast (Excel).');
   };
 
   return (
@@ -84,14 +108,57 @@ export const ProductionForecast: React.FC<ProductionForecastProps> = ({
             <span>Export Excel</span>
           </button>
           <button
-            onClick={() => onNavigate('recommendations')}
-            className="px-3 py-1 bg-[#4338ca] hover:bg-[#2a14b4] text-white text-xs font-semibold rounded flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
+            type="button"
+            disabled
+            title="Awaiting authoritative target and recommendation contract"
+            className="px-3 py-1 bg-slate-200 text-slate-500 text-xs font-semibold rounded flex items-center gap-1.5 cursor-not-allowed"
           >
             <Sliders className="w-3.5 h-3.5" />
             <span>Simulate Scenarios</span>
           </button>
         </div>
       </div>
+
+      <section className="bg-white border border-[#c7c4d7] rounded-xl p-4 shadow-xs space-y-3" aria-label="MVP forecast API contract">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-semibold text-[#0b1c30]">Contract Forecast - {mineId ?? 'Mine not registered'}</h2>
+            <p className="text-xs text-[#565e74]">Exact mnsight_io response shape | tonnes/day | schema {contractForecast.schema_version}</p>
+          </div>
+          <div className="flex items-center gap-2" aria-label="Forecast horizon">
+            {([7, 30, 90] as const).map((days) => (
+              <button key={days} type="button" disabled={days !== 7} aria-pressed={days === horizonDays} title={days === 7 ? 'MVP forecast horizon' : 'Awaiting backend output'} className={`rounded px-2.5 py-1 text-xs font-semibold ${days === 7 ? 'bg-[#4338ca] text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}`}>{days} days</button>
+            ))}
+            <span className={`rounded px-2 py-1 text-[10px] font-bold ${contractMode === 'live' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}`}>{contractMode === 'live' ? 'LIVE API' : 'DEMO FALLBACK'}</span>
+          </div>
+        </div>
+        {!mineId ? (
+          <ContentState type="empty" title="Mine ID not registered" message="Only pilot mine M01 is confirmed. Select Balaghat Block-7 or wait for the backend mine registry." />
+        ) : contractError ? (
+          <ContentState type="error" message={contractError} />
+        ) : contractForecast.forecast.length === 0 ? (
+          <ContentState type="empty" title="No forecast available" message="The API returned a valid empty forecast. No chart points were fabricated." />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead><tr className="border-b border-[#c7c4d7] text-left text-[#565e74]"><th className="p-2">Date</th><th className="p-2">Predicted production</th></tr></thead>
+              <tbody>{contractForecast.forecast.map((point) => <tr key={point.date} className="border-b border-[#c7c4d7]/40"><td className="p-2 font-mono">{point.date}</td><td className="p-2 font-mono font-semibold">{point.predicted_production.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} tonnes/day</td></tr>)}</tbody>
+            </table>
+            <p className="mt-2 text-[11px] text-[#565e74]">Model: {contractForecast.model_version} | Horizon: {contractForecast.horizon_days} days</p>
+          </div>
+        )}
+      </section>
+
+      {!hasAuthoritativeTarget && (
+        <ContentState
+          type="empty"
+          title="Target and shortfall unavailable"
+          message="The production model supplied a validated forecast but no authoritative horizon-specific target. MnSight will not calculate a target from the annual benchmark or display an invented shortfall."
+        />
+      )}
+
+      {hasAuthoritativeTarget && (
+        <>
 
       {/* Top 5 Metric Cards */}
       <section
@@ -516,6 +583,8 @@ export const ProductionForecast: React.FC<ProductionForecastProps> = ({
           </div>
         </section>
       </div>
+        </>
+      )}
     </div>
   );
 };

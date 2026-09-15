@@ -21,7 +21,7 @@ No API keys or secrets belong in this frontend repository.
 - `npm test` runs frontend state and interaction tests.
 - `npm run build` creates the production bundle.
 
-Current forecasts, risk levels, and scenario impacts are interface samples. Replace them only with outputs supplied through the agreed I/O contracts and validated by the responsible modules.
+The seven-day M01 forecast fallback is Chandra's validated `ProductionForecastResult` (`xgb-v1`). Each dated `predicted_production` value is displayed directly in tonnes/day without frontend conversion. Target, shortfall, and production-risk values remain unavailable until the backend supplies an authoritative horizon-specific target. Scenario impacts remain interface-only and must not be treated as model output.
 
 ## Frontend states
 
@@ -37,6 +37,18 @@ Filters have accessible names, status changes are announced, and interactive con
 ## Backend handoff
 
 Before connecting an endpoint, obtain its method, URL, query parameters, response example, empty-response schema, controlled-error schema, units, date format and identifier fields. No frontend secrets are required.
+
+### Frozen forecast/risk contract (v1.0)
+
+- Local backend: `http://localhost:8000`
+- Forecast: `GET /api/forecast/{mine_id}?horizon_days=7`
+- Risk: `GET /api/risk/{mine_id}`
+- Pilot mine: `M01`; other mine IDs remain unregistered and are not hard-coded.
+- Production unit: `tonnes/day`.
+- JSON keeps the shared `mnsight_io` `snake_case` field names.
+- The 7-day forecast is the active MVP path. The UI reserves 30/90-day options until those backend outputs are available.
+- Live and fallback responses use the same TypeScript data structures.
+- The frontend does not derive a target from the 150,000 TPA benchmark and does not calculate a shortfall when target is unavailable.
 
 ## Frontend completion boundary
 

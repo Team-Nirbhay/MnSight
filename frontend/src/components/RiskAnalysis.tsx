@@ -1,6 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SHORTFALL_RISK_MATRIX } from '../data/mockData';
-import { ScreenId } from '../types';
+import { FALLBACK_SHORTFALL } from '../data/contractFallback';
+import { ScreenId, ShortfallResult } from '../types';
+import { loadShortfallRisk } from '../services/dashboardApi';
+import { ContentState } from './ContentState';
 import { downloadFile, rowsToCsv, rowsToExcelHtml } from '../utils/fileExport';
 import {
   AlertTriangle,
@@ -18,6 +21,7 @@ interface RiskAnalysisProps {
   onShowToast: (msg: string) => void;
   riskAcknowledged: boolean;
   onRiskAcknowledged: (acknowledged: boolean) => void;
+  mineId: string | null;
 }
 
 export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
@@ -25,8 +29,26 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
   onShowToast,
   riskAcknowledged,
   onRiskAcknowledged,
+  mineId,
 }) => {
   const [selectedStage, setSelectedStage] = useState<string>('Week 12 (Immediate)');
+  const [contractRisk, setContractRisk] = useState<ShortfallResult>(FALLBACK_SHORTFALL);
+  const [contractMode, setContractMode] = useState<'live' | 'demo'>('demo');
+  const [contractError, setContractError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!mineId) return;
+    let active = true;
+    setContractError(null);
+    void loadShortfallRisk(mineId)
+      .then((result) => {
+        if (!active) return;
+        setContractRisk(result.data);
+        setContractMode(result.mode);
+      })
+      .catch((error: Error) => active && setContractError(error.message));
+    return () => { active = false; };
+  }, [mineId]);
 
   const handleAcknowledge = () => {
     onRiskAcknowledged(!riskAcknowledged);
@@ -55,6 +77,33 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
 
   return (
     <div className="space-y-4">
+      <section className="bg-white border border-[#c7c4d7] rounded-xl p-4 shadow-xs space-y-3" aria-label="MVP shortfall API contract">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 className="text-sm font-semibold text-[#0b1c30]">Contract Shortfall Risk - {mineId ?? 'Mine not registered'}</h1>
+            <p className="text-xs text-[#565e74]">Exact mnsight_io response shape | schema {contractRisk.schema_version}</p>
+          </div>
+          <span className={`rounded px-2 py-1 text-[10px] font-bold ${contractMode === 'live' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}`}>{contractMode === 'live' ? 'LIVE API' : 'DEMO FALLBACK'}</span>
+        </div>
+        {!mineId ? (
+          <ContentState type="empty" title="Mine ID not registered" message="Only pilot mine M01 is confirmed. Other mine names are not hard-coded." />
+        ) : contractError ? (
+          <ContentState type="error" message={contractError} />
+        ) : contractRisk.status === null || contractRisk.target === null || contractRisk.forecast === null || contractRisk.shortfall === null ? (
+          <ContentState type="empty" title="Risk unavailable - insufficient data" message="The API returned null risk fields. MnSight does not assume LOW risk." />
+        ) : (
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-2 text-xs">
+            <div className="rounded bg-[#f8f9ff] p-3"><span className="text-[#565e74] block">Target</span><b className="font-mono">{contractRisk.target.toLocaleString()} tonnes/day</b></div>
+            <div className="rounded bg-[#f8f9ff] p-3"><span className="text-[#565e74] block">Forecast</span><b className="font-mono">{contractRisk.forecast.toLocaleString()} tonnes/day</b></div>
+            <div className="rounded bg-red-50 p-3"><span className="text-red-800 block">Shortfall</span><b className="font-mono text-red-700">{contractRisk.shortfall.toLocaleString()} tonnes/day</b></div>
+            <div className="rounded bg-[#f8f9ff] p-3"><span className="text-[#565e74] block">Risk</span><b>{contractRisk.risk_level ?? 'Unavailable'}</b></div>
+            <div className="rounded bg-[#f8f9ff] p-3"><span className="text-[#565e74] block">Probability</span><b>{contractRisk.shortfall_probability === null ? 'Not provided' : `${Math.round(contractRisk.shortfall_probability * 100)}%`}</b></div>
+            <div className="col-span-2 md:col-span-5 rounded border border-[#c7c4d7] p-3"><span className="text-[#565e74]">Drivers: </span>{contractRisk.drivers.length ? contractRisk.drivers.join(', ') : 'Not provided'}</div>
+          </div>
+        )}
+      </section>
+      {mineId && contractRisk.status !== null && contractRisk.target !== null && contractRisk.forecast !== null && contractRisk.shortfall !== null && (
+        <>
       {/* Critical Risk Alert Banner */}
       <div className="p-3.5 bg-red-50/90 border border-red-300 rounded-xl flex items-start justify-between gap-3 shadow-xs">
         <div className="flex items-start gap-3">
@@ -407,6 +456,8 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
           </div>
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 };
