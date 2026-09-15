@@ -1,0 +1,12 @@
+pandas
+numpy
+pydantic
+ortools
+pytest
+fastapi
+uvicorn
+httpx
+sqlalchemy
+psycopg[binary]
+geoalchemy2
+python-dotenv
