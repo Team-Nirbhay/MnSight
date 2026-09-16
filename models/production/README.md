@@ -116,6 +116,41 @@ A chronological split is used because production forecasting is a
 time-series problem. Future records must not be used to train the model
 before testing.
 
+## Reproducible Evaluation
+
+The following results were obtained by running:
+
+`python -m models.production.train_xgboost`
+
+using the processed dataset specified above.
+
+Dataset size before feature engineering:
+
+- 1000 rows
+
+Rows remaining after lag and rolling feature engineering:
+
+- 970 rows
+
+Chronological split:
+
+- Training rows: 776
+- Testing rows: 194
+- Training period: 2024-01-31 to 2026-03-16
+- Testing period: 2026-03-17 to 2026-09-26
+
+Evaluation results on the chronological test set:
+
+- MAE: 157.39 tonnes
+- RMSE: 191.85 tonnes
+- R²: 0.8278
+
+These metrics are regression evaluation metrics. R² is not an accuracy percentage.
+
+The saved model is regenerated at:
+
+`models/production/production_xgboost.json`
+
 ## Forecast Horizons
 
 The production forecasting module supports:
@@ -140,7 +175,13 @@ following inputs for each future date:
 - `temperature_celsius`
 - `soil_moisture_percent`
 
-The ML module does not generate future operational or environmental inputs.
+The ML module does not generate future operational or environmental
+inputs. It cannot produce a genuine future forecast from historical
+production data alone.
+
+For actual future inference, the backend/data layer must provide these
+inputs for each forecast date before the model can generate the
+corresponding production prediction.
 
 These values are expected to come from authoritative operational and
 environmental data sources connected through the backend/data layer.
@@ -185,14 +226,14 @@ itself.
 
 ## Backtesting
 
-The current 7-day, 30-day, and 90-day forecast tests use historical
-dataset-tail backtesting.
+The 7-day, 30-day, and 90-day tests in `test_forecast.py` are
+**historical backtests**.
 
-For each horizon, the final N records of the processed dataset are withheld
-from the historical production sequence and supplied as future operational
-and environmental inputs.
+For each horizon, the final N records of the processed dataset are
+withheld from the historical production sequence and supplied as the
+future operational and environmental inputs.
 
-This validates:
+These tests validate:
 
 - forecast generation
 - forecast length
@@ -200,9 +241,17 @@ This validates:
 - recursive feature generation
 - integration with the forecasting pipeline
 
-Because the records are already known historical observations, these tests
-are **backtests**, not validation on genuinely unknown future operational
-or weather conditions.
+Because these records are already known historical observations, these
+tests are **backtests only**. They do not represent validation against
+genuinely unknown future conditions.
+
+The test suite also contains an independent future-input test that
+constructs future dates and operational/environmental inputs separately
+from the historical dataset. This verifies that the forecasting pipeline
+can consume externally supplied future inputs.
+
+Actual future forecasting still depends on the backend/data layer
+providing authoritative future operational and environmental inputs.
 
 ## Production Forecast Output
 
