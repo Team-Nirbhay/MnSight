@@ -53,10 +53,7 @@ def load_and_audit_esa_cci(sih_docs_dir: str):
         if not os.path.exists(fpath):
             raise FileNotFoundError(f"Missing ESA CCI source file: {fpath}")
 
-        # Record SHA-256 checksum for provenance tracking
         source_checksums[fname] = compute_file_sha256(fpath)
-
-        # The actual data worksheet across all 6 files is named 'Soil_Moisture'
         df = pd.read_excel(fpath, sheet_name="Soil_Moisture")
         df["Date"] = pd.to_datetime(df["Date"])
         yearly_dfs[yr] = df
@@ -80,21 +77,16 @@ def load_and_audit_esa_cci(sih_docs_dir: str):
             "extraction_method": str(df["Extraction_Method"].iloc[0]),
         }
 
-    # Combined 6-year dataframe
     all_df = pd.concat(yearly_dfs.values(), ignore_index=True)
     all_sm = all_df["Soil_Moisture_m3m3"]
 
-    # Specific 2024 Sentinel-2 dates for multi-sensor reference
     s2_acq_date = "2024-03-08"
     s2_feat_date = "2024-04-17"
-    
     val_s2_acq = all_df[all_df["Date"] == s2_acq_date]["Soil_Moisture_m3m3"].values
     sm_s2_acq = round(float(val_s2_acq[0]), 6) if len(val_s2_acq) > 0 else None
-
     val_s2_feat = all_df[all_df["Date"] == s2_feat_date]["Soil_Moisture_m3m3"].values
     sm_s2_feat = round(float(val_s2_feat[0]), 6) if len(val_s2_feat) > 0 else None
 
-    # Seasonal metrics (Pre-monsoon dry season March - May)
     dry_2024 = all_df[(all_df["Year"] == 2024) & (all_df["Date"].dt.month.isin([3, 4, 5]))]["Soil_Moisture_m3m3"]
     dry_all = all_df[all_df["Date"].dt.month.isin([3, 4, 5])]["Soil_Moisture_m3m3"]
 
@@ -113,6 +105,8 @@ def load_and_audit_esa_cci(sih_docs_dir: str):
         "climatological_mean_6yr": round(float(all_sm.mean()), 6),
         "climatological_median_6yr": round(float(all_sm.median()), 6),
         "climatological_std_6yr": round(float(all_sm.std()), 6),
+        "overall_min_m3m3": round(float(all_sm.min()), 6),
+        "overall_max_m3m3": round(float(all_sm.max()), 6),
         "annual_mean_2024": yearly_stats[2024]["mean_m3m3"],
         "sentinel2_acquisition_2024_03_08_sm": sm_s2_acq,
         "spectral_feature_2024_04_17_sm": sm_s2_feat,
@@ -129,36 +123,47 @@ def validate_grid_preservation(workspace_dir: str, assigned_val: float):
     """
     Performs reproducible parsed-value comparison verifying that all non-target
     fields, coordinates, and geometries remain identical to pre-integration baseline.
+
+    The preservation validation is fail-closed: if none of the documented Git
+    baseline refs can be loaded, processing stops instead of claiming validation passed.
     """
     grid_csv_path = os.path.join(workspace_dir, "gis", "07_Grid", "balaghat_ml_feature_grid_100m.csv")
     grid_geojson_path = os.path.join(workspace_dir, "gis", "07_Grid", "balaghat_ml_feature_grid_100m.geojson")
 
-    # Load baseline from Git history (de157d1 or origin/main or HEAD~1)
+    # The processing validation currently depends on a pre-integration Git baseline.
+    # Preferred refs are origin/main, de157d1, or HEAD~1. If none is available,
+    # fail closed rather than silently accepting an unvalidated preservation claim.
     baseline_csv_str = None
     baseline_gj_str = None
+    baseline_ref_used = None
     for ref in ["origin/main", "de157d1", "HEAD~1"]:
         try:
-            baseline_csv_str = subprocess.check_output(
+            candidate_csv = subprocess.check_output(
                 ["git", "show", f"{ref}:gis/07_Grid/balaghat_ml_feature_grid_100m.csv"],
                 cwd=workspace_dir,
                 text=True,
                 encoding="utf-8"
             )
-            baseline_gj_str = subprocess.check_output(
+            candidate_gj = subprocess.check_output(
                 ["git", "show", f"{ref}:gis/07_Grid/balaghat_ml_feature_grid_100m.geojson"],
                 cwd=workspace_dir,
                 text=True,
                 encoding="utf-8"
             )
+            baseline_csv_str = candidate_csv
+            baseline_gj_str = candidate_gj
+            baseline_ref_used = ref
             break
         except Exception:
             continue
 
-    if not baseline_csv_str or not baseline_gj_str:
-        print("Warning: Git baseline not accessible; skipping differential baseline comparison.")
-        return True
+    if baseline_csv_str is None or baseline_gj_str is None:
+        raise RuntimeError(
+            "Git baseline unavailable; preservation validation was NOT performed. "
+            "Processing stopped to fail closed. Required baseline ref: origin/main, "
+            "de157d1, or HEAD~1 containing the pre-integration Balaghat grid."
+        )
 
-    # 1. Compare CSV
     import csv
     base_rows = list(csv.DictReader(baseline_csv_str.splitlines()))
     with open(grid_csv_path, "r", encoding="utf-8") as f:
@@ -178,7 +183,6 @@ def validate_grid_preservation(workspace_dir: str, assigned_val: float):
             else:
                 assert b[col] == c[col], f"Row {i} column {col} mismatch: expected '{b[col]}', got '{c[col]}'"
 
-    # 2. Compare GeoJSON
     base_gj = json.loads(baseline_gj_str)
     with open(grid_geojson_path, "r", encoding="utf-8") as f:
         curr_gj = json.load(f)
@@ -186,7 +190,7 @@ def validate_grid_preservation(workspace_dir: str, assigned_val: float):
     base_feats = base_gj["features"]
     curr_feats = curr_gj["features"]
     assert len(curr_feats) == 357, f"Expected 357 GeoJSON features, got {len(curr_feats)}"
-    assert len(base_feats) == 357, f"Expected 357 baseline GeoJSON features, got {len(base_feats)}"
+    assert len(base_feats) == 357, f"Expected 357 baseline features, got {len(base_feats)}"
 
     for i, (bf, cf) in enumerate(zip(base_feats, curr_feats)):
         assert bf["geometry"] == cf["geometry"], f"Feature {i} geometry altered!"
@@ -198,7 +202,7 @@ def validate_grid_preservation(workspace_dir: str, assigned_val: float):
             else:
                 assert bp[k] == cp[k], f"Feature {i} property {k} mismatch: expected '{bp[k]}', got '{cp[k]}'"
 
-    print("Parsed property validation PASSED: 100% of non-target columns, geometries, and coordinates preserved.")
+    print(f"Parsed property validation PASSED against Git baseline {baseline_ref_used}: 100% of non-target columns, geometries, and coordinates preserved.")
     return True
 
 
@@ -210,13 +214,10 @@ def process_grid(workspace_dir: str, mode: str = "climatological_mean_6yr"):
 
     climatology = load_and_audit_esa_cci(sih_docs_dir)
 
-    # Determine assigned feature value based on selected mode
     if mode == "climatological_mean_6yr":
-        # 6-year multi-year climatological normal (matches rainfall_annual_mm long-term baseline approach)
         assigned_val = round(climatology["climatological_mean_6yr"], 4)
         description = "6-year climatological baseline mean (2019-2024) from ESA CCI v09.2"
     elif mode == "annual_mean_2024":
-        # Calendar year 2024 baseline (year of S2 scene)
         assigned_val = round(climatology["annual_mean_2024"], 4)
         description = "Calendar year 2024 annual mean from ESA CCI v09.2"
     elif mode == "pre_monsoon_2024":
@@ -230,38 +231,29 @@ def process_grid(workspace_dir: str, mode: str = "climatological_mean_6yr"):
 
     print(f"Assigning feature value: {assigned_val} m3/m3 ({description})")
 
-    # 1. Update CSV
     df_csv = pd.read_csv(grid_csv_path)
     if len(df_csv) != 357:
         raise ValueError(f"Expected 357 rows in CSV, got {len(df_csv)}")
-
     if "soil_moisture_m3m3" not in df_csv.columns:
         raise KeyError("Column 'soil_moisture_m3m3' not found in grid CSV")
-
     df_csv["soil_moisture_m3m3"] = assigned_val
     df_csv.to_csv(grid_csv_path, index=False)
     print(f"Updated CSV: {grid_csv_path} (357 rows populated with {assigned_val})")
 
-    # 2. Update GeoJSON
     with open(grid_geojson_path, "r", encoding="utf-8") as f:
         gj = json.load(f)
-
     features = gj.get("features", [])
     if len(features) != 357:
         raise ValueError(f"Expected 357 features in GeoJSON, got {len(features)}")
-
     for feat in features:
         feat["properties"]["soil_moisture_m3m3"] = assigned_val
-
     with open(grid_geojson_path, "w", encoding="utf-8") as f:
         json.dump(gj, f, indent=2, ensure_ascii=False)
         f.write("\n")
     print(f"Updated GeoJSON: {grid_geojson_path} (357 features populated with {assigned_val})")
 
-    # 3. Validate preservation of non-target data
     validate_grid_preservation(workspace_dir, assigned_val)
 
-    # 4. Update processing metadata with complete provenance
     meta_output = {
         "layer_name": "soil_moisture_m3m3",
         "status": "POPULATED_OFFICIAL_ESA_CCI",
@@ -275,14 +267,8 @@ def process_grid(workspace_dir: str, mode: str = "climatological_mean_6yr"):
         "unit_conversion_factor": 1.0,
         "native_spatial_resolution": "0.25 degree (~25 km)",
         "temporal_resolution": "Daily",
-        "extraction_target_coordinate": {
-            "latitude_deg_n": 21.85,
-            "longitude_deg_e": 80.23
-        },
-        "native_grid_cell_coordinate": {
-            "center_latitude_deg_n": 21.875,
-            "center_longitude_deg_e": 80.125
-        },
+        "extraction_target_coordinate": {"latitude_deg_n": 21.85, "longitude_deg_e": 80.23},
+        "native_grid_cell_coordinate": {"center_latitude_deg_n": 21.875, "center_longitude_deg_e": 80.125},
         "extraction_method": "Nearest native grid cell to Balaghat centroid (21.85°N, 80.23°E). The entire 1.8km x 1.5km 357-cell AOI resides inside this single native 0.25° cell.",
         "spatial_caveat": "COARSE_ENVIRONMENTAL_BASELINE. The value is a regional ESA CCI soil-moisture baseline assigned to the AOI grid and must not be interpreted as a 100 m soil-moisture observation. Native 0.25° cell -> regional baseline -> uniformly associated with 357 AOI cells -> NOT 357 independent soil-moisture observations. No synthetic spatial downscaling.",
         "temporal_semantics_rationale": "This is a multi-year environmental baseline feature for the spatial model, not a contemporaneous soil-moisture observation for a specific prediction date.",
@@ -299,17 +285,13 @@ def process_grid(workspace_dir: str, mode: str = "climatological_mean_6yr"):
             "total_valid_observations": climatology["total_valid_observations"],
             "missing_observations": climatology["total_missing_observations"],
             "missing_rate_pct": climatology["missing_rate_pct"],
-            "source_files": [
-                {
-                    "filename": fname,
-                    "sha256": climatology["source_checksums"][fname]
-                }
-                for fname in sorted(climatology["source_checksums"].keys())
-            ],
+            "source_files": [{"filename": fname, "sha256": climatology["source_checksums"][fname]} for fname in sorted(climatology["source_checksums"].keys())],
             "metrics": {
                 "selected_feature_climatological_mean_6yr_m3m3": climatology["climatological_mean_6yr"],
                 "alternative_climatological_median_6yr_m3m3": climatology["climatological_median_6yr"],
                 "alternative_climatological_std_6yr_m3m3": climatology["climatological_std_6yr"],
+                "overall_min_m3m3": climatology["overall_min_m3m3"],
+                "overall_max_m3m3": climatology["overall_max_m3m3"],
                 "alternative_annual_mean_2024_m3m3": climatology["annual_mean_2024"],
                 "alternative_sentinel2_acquisition_2024_03_08_m3m3": climatology["sentinel2_acquisition_2024_03_08_sm"],
                 "alternative_spectral_feature_2024_04_17_m3m3": climatology["spectral_feature_2024_04_17_sm"],
