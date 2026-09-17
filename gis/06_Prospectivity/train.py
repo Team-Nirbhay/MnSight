@@ -2,13 +2,10 @@ from pathlib import Path
 
 import pandas as pd
 
+from data_loader import load_feature_grid
+
 
 BASE_DIR = Path(__file__).resolve().parent
-GRID_PATH = (
-    BASE_DIR.parent
-    / "07_Grid"
-    / "balaghat_ml_feature_grid_100m.csv"
-)
 LABEL_PATH = (
     BASE_DIR.parent
     / "06_Labels"
@@ -16,24 +13,11 @@ LABEL_PATH = (
 )
 
 
-def load_grid() -> pd.DataFrame:
-    if not GRID_PATH.exists():
-        raise FileNotFoundError(f"Grid not found: {GRID_PATH}")
-
-    grid = pd.read_csv(GRID_PATH)
-
-    if grid.empty:
-        raise ValueError("Feature grid is empty.")
-
-    if grid["grid_id"].duplicated().any():
-        raise ValueError("Feature grid contains duplicate grid IDs.")
-
-    return grid
-
-
 def load_verified_labels() -> pd.DataFrame:
     if not LABEL_PATH.exists():
-        raise FileNotFoundError(f"Label file not found: {LABEL_PATH}")
+        raise FileNotFoundError(
+            f"Label file not found: {LABEL_PATH}"
+        )
 
     labels = pd.read_csv(LABEL_PATH)
 
@@ -114,7 +98,7 @@ def check_training_gate(
 
 
 def main() -> None:
-    grid = load_grid()
+    grid = load_feature_grid()
     labels = load_verified_labels()
 
     training_labels = prepare_training_labels(
@@ -124,7 +108,12 @@ def main() -> None:
 
     print(f"Grid cells: {len(grid)}")
 
-    check_training_gate(training_labels)
+    try:
+        check_training_gate(training_labels)
+    except RuntimeError as exc:
+        print("Pipeline status: BLOCKED")
+        print(f"Reason: {exc}")
+        return
 
 
 if __name__ == "__main__":

@@ -6,6 +6,8 @@ import pandas as pd
 from model import ProspectivityModel
 
 
+# Presentation thresholds for a model-derived prospectivity score.
+# These are not geological standards and are not calibrated probabilities.
 LOW_THRESHOLD = 33.33
 HIGH_THRESHOLD = 66.67
 
@@ -85,6 +87,9 @@ def predict_prospectivity(
         longitudes,
         positive_probabilities,
     ):
+        # Convert the model's positive-class probability into a 0-100
+        # model-derived prospectivity score. This is not a calibrated
+        # probability of manganese mineralization.
         score = float(np.clip(probability * 100.0, 0.0, 100.0))
 
         predictions.append(
