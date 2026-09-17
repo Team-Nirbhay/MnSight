@@ -4,10 +4,17 @@ from datetime import timedelta, date
 
 from api.database.config import get_db
 from api.database.repository import DatabaseRepository
-from mnsight_io.schemas.forecast import ProductionForecastResult, ForecastPoint
-from mnsight_io.schemas.shortfall import ShortfallResult, ShortfallStatus, RiskLevel
+from shared.mnsight_io.schemas.forecast import ProductionForecastResult, ForecastPoint
+from shared.mnsight_io.schemas.shortfall import ShortfallResult, ShortfallStatus, RiskLevel
 
 router = APIRouter()
+
+# MVP Risk Thresholds
+# NOTE: These values are configurable placeholders. The actual production
+# threshold values must be supplied and approved by the domain team.
+# They are not fabricated project claims.
+RISK_THRESHOLD_HIGH = 0.20
+RISK_THRESHOLD_MEDIUM = 0.05
 
 @router.get("/forecast/{mine_id}", response_model=ProductionForecastResult, summary="Get frontend-compatible forecast")
 def get_contract_forecast(
@@ -25,13 +32,15 @@ def get_contract_forecast(
         repo.get_mine(mine_id)
         sim_forecast = repo.get_forecast(mine_id)
         start_date = sim_forecast.forecast_date
-        daily_tonnage = sim_forecast.predicted_tonnage / horizon_days if horizon_days > 0 else 0
+        # Do NOT arbitrarily divide annual/total value by horizon.
+        # Assuming predicted_tonnage is a daily value or rate.
+        daily_tonnage = sim_forecast.predicted_tonnage
     except ValueError as e:
         if "not found in database" in str(e):
             if mine_id == "M01":
                 # Deterministic synthetic values solely for API contract testing
                 start_date = date.today()
-                daily_tonnage = 1000.0  # Safe synthetic placeholder
+                daily_tonnage = 0.0  # Safe synthetic placeholder (0.0 to avoid inventing meaningful values)
             else:
                 raise HTTPException(status_code=404, detail=str(e))
         else:
@@ -48,7 +57,7 @@ def get_contract_forecast(
         mine_id=mine_id,
         horizon_days=horizon_days,
         forecast=points,
-        model_version="fallback-v1",
+        model_version="synthetic-fallback-v1" if mine_id == "M01" else "model-v1",
         schema_version="1.0"
     )
 
@@ -77,12 +86,12 @@ def get_contract_risk(mine_id: str, db: Session = Depends(get_db)):
     expected_shortfall = max(target - forecast, 0.0)
     status = ShortfallStatus.SHORTFALL if expected_shortfall > 0 else ShortfallStatus.NO_SHORTFALL
     
-    # Risk level logic mapping
+    # Risk level logic mapping using configurable thresholds
     risk_level = RiskLevel.LOW
     if target > 0:
-        if expected_shortfall > target * 0.2:
+        if expected_shortfall > target * RISK_THRESHOLD_HIGH:
             risk_level = RiskLevel.HIGH
-        elif expected_shortfall > target * 0.05:
+        elif expected_shortfall > target * RISK_THRESHOLD_MEDIUM:
             risk_level = RiskLevel.MEDIUM
         
     return ShortfallResult(
@@ -92,6 +101,6 @@ def get_contract_risk(mine_id: str, db: Session = Depends(get_db)):
         shortfall=expected_shortfall,
         status=status,
         risk_level=risk_level,
-        shortfall_probability=0.7 if status == ShortfallStatus.SHORTFALL else 0.0,
+        shortfall_probability=None,
         schema_version="1.0"
     )

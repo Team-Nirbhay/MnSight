@@ -13,7 +13,7 @@ def test_get_contract_forecast_7_days():
     assert data["mine_id"] == "M01"
     assert data["horizon_days"] == 7
     assert len(data["forecast"]) == 7
-    assert data["model_version"] == "fallback-v1"
+    assert data["model_version"] == "synthetic-fallback-v1"
     assert data["schema_version"] == "1.0"
     for point in data["forecast"]:
         assert "date" in point

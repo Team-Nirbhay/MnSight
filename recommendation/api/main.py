@@ -1,9 +1,13 @@
 import sys
 from pathlib import Path
 
-# Inject canonical shared/mnsight_io path
-base_dir = Path(__file__).resolve().parent.parent.parent.parent / "Frontend" / "shared"
-sys.path.append(str(base_dir))
+# Inject canonical shared package path
+current = Path(__file__).resolve().parent
+repo_root = current
+while repo_root.parent != repo_root and not (repo_root / "shared" / "mnsight_io").exists():
+    repo_root = repo_root.parent
+
+sys.path.insert(0, str(repo_root))
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
