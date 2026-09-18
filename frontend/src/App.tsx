@@ -105,7 +105,10 @@ export function App() {
 
         {/* Screen Switcher */}
         {currentScreen === 'overview' && (
-          <ExecutiveOverview onNavigate={(screen) => setCurrentScreen(screen)} />
+          <ExecutiveOverview
+  onNavigate={(screen) => setCurrentScreen(screen)}
+  mineId={filter.mine === 'Balaghat Block-7' ? 'SIM-MINE-A' : null}
+/>
         )}
 
         {currentScreen === 'exploration' && (
@@ -119,7 +122,7 @@ export function App() {
           <ProductionForecast
             onNavigate={(screen) => setCurrentScreen(screen)}
             onShowToast={showToast}
-            mineId={filter.mine === 'Balaghat Block-7' ? 'M01' : null}
+            mineId={filter.mine === 'Balaghat Block-7' ? 'SIM-MINE-A' : null}
           />
         )}
 
@@ -129,7 +132,7 @@ export function App() {
             onShowToast={showToast}
             riskAcknowledged={!riskAlertActive}
             onRiskAcknowledged={(acknowledged) => setRiskAlertActive(!acknowledged)}
-            mineId={filter.mine === 'Balaghat Block-7' ? 'M01' : null}
+            mineId={filter.mine === 'Balaghat Block-7' ? 'SIM-MINE-A' : null}
           />
         )}
 

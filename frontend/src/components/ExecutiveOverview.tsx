@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScreenId } from '../types';
+import { loadProductionForecast, loadShortfallRisk } from '../services/dashboardApi';
+import { FALLBACK_FORECAST, FALLBACK_SHORTFALL } from '../data/contractFallback';
 import {
   Layers,
   Maximize2,
@@ -13,14 +15,41 @@ import {
 
 interface ExecutiveOverviewProps {
   onNavigate: (screen: ScreenId) => void;
+  mineId?: string | null;
 }
 
-export const ExecutiveOverview: React.FC<ExecutiveOverviewProps> = ({ onNavigate }) => {
+export const ExecutiveOverview: React.FC<ExecutiveOverviewProps> = ({ onNavigate, mineId }) => {
   const [showLithology, setShowLithology] = useState(true);
   const [showFaults, setShowFaults] = useState(true);
   const [showMagnetics, setShowMagnetics] = useState(false);
   const [hoveredPoint, setHoveredPoint] = useState<string | null>(null);
+  const [forecastData, setForecastData] = useState(FALLBACK_FORECAST);
+  const [riskData, setRiskData] = useState(FALLBACK_SHORTFALL);
+  const [apiMode, setApiMode] = useState<'live' | 'demo'>('demo');
 
+  useEffect(() => {
+    if (!mineId) return;
+
+    Promise.all([
+      loadProductionForecast(mineId, 7),
+      loadShortfallRisk(mineId),
+    ])
+      .then(([forecast, risk]) => {
+        setForecastData(forecast.data);
+        setRiskData(risk.data);
+        setApiMode(
+          forecast.mode === 'live' && risk.mode === 'live' ? 'live' : 'demo',
+        );
+      })
+      .catch(() => {
+        setApiMode('demo');
+      });
+  }, [mineId]);
+
+  const forecastValue = forecastData.forecast[0]?.predicted_production;
+  const targetValue = riskData.target;
+  const shortfallValue = riskData.shortfall;
+  
   return (
     <div className="space-y-4">
       {/* Key Metric Row (Compact Divided Enterprise Bar) */}
@@ -49,8 +78,12 @@ export const ExecutiveOverview: React.FC<ExecutiveOverviewProps> = ({ onNavigate
         >
           <span className="text-xs text-[#565e74]">Forecast Production</span>
           <div className="mt-1 flex items-baseline gap-1">
-            <span className="font-mono text-xl font-bold text-[#2a14b4]">870</span>
-            <span className="text-xs text-[#565e74]">tonnes</span>
+            <span className="font-mono text-xl font-bold text-[#2a14b4]">
+              {forecastValue !== undefined
+                ? forecastValue.toLocaleString(undefined, { maximumFractionDigits: 0 })
+                : '—'}
+            </span>
+            <span className="text-xs text-[#565e74]">tonnes/day</span>
           </div>
           <div className="mt-1 text-xs text-[#565e74] flex items-center justify-between">
             <span>Projected weekend run-rate</span>
@@ -61,10 +94,14 @@ export const ExecutiveOverview: React.FC<ExecutiveOverviewProps> = ({ onNavigate
         <div className="p-4 flex flex-col justify-between">
           <span className="text-xs text-[#565e74]">Production Target</span>
           <div className="mt-1 flex items-baseline gap-1">
-            <span className="font-mono text-xl font-bold text-[#0b1c30]">1,000</span>
+            <span className="font-mono text-xl font-bold text-[#0b1c30]">
+              {targetValue !== null
+                ? targetValue.toLocaleString(undefined, { maximumFractionDigits: 0 })
+                : '—'}
+            </span>
             <span className="text-xs text-[#565e74]">tonnes</span>
           </div>
-          <div className="mt-1 text-xs text-[#565e74]">Weekly quota (Strict)</div>
+          <div className="mt-1 text-xs text-[#565e74]">Backend operational target</div>
         </div>
 
         <div
@@ -73,16 +110,38 @@ export const ExecutiveOverview: React.FC<ExecutiveOverviewProps> = ({ onNavigate
         >
           <div className="flex items-center justify-between">
             <span className="text-xs text-red-900 font-medium">Expected Shortfall</span>
-            <span className="bg-red-100 border border-red-200 text-red-700 text-xs font-mono px-1.5 py-0.5 rounded font-semibold">
-              -13.0%
+            <span
+              className={`text-xs font-mono px-1.5 py-0.5 rounded font-semibold ${
+                riskData.status === 'NO_SHORTFALL'
+                  ? 'bg-emerald-100 border border-emerald-200 text-emerald-700'
+                  : 'bg-red-100 border border-red-200 text-red-700'
+              }`}
+            >
+              {riskData.status === 'NO_SHORTFALL'
+                ? 'NO SHORTFALL'
+                : riskData.status === 'SHORTFALL'
+                  ? 'SHORTFALL'
+                  : '—'}
             </span>
           </div>
           <div className="mt-1 flex items-baseline gap-1">
-            <span className="font-mono text-xl font-bold text-red-700">130</span>
-            <span className="text-xs text-red-800">tonnes</span>
+            <span
+              className={`font-mono text-xl font-bold ${
+                riskData.status === 'NO_SHORTFALL' ? 'text-emerald-700' : 'text-red-700'
+              }`}
+            >
+              {shortfallValue !== null
+                ? shortfallValue.toLocaleString(undefined, { maximumFractionDigits: 0 })
+                : '—'}
+            </span>
+            <span className="text-xs text-[#565e74]">tonnes</span>
           </div>
           <div className="mt-1 text-xs text-red-700 flex items-center justify-between">
-            <span>Deficit across shifts</span>
+            <span>
+              {riskData.status === 'NO_SHORTFALL'
+                ? 'No projected shortfall'
+                : 'Projected production shortfall'}
+            </span>
             <TrendingDown className="w-3 h-3 text-red-700" />
           </div>
         </div>
@@ -93,13 +152,31 @@ export const ExecutiveOverview: React.FC<ExecutiveOverviewProps> = ({ onNavigate
         >
           <span className="text-xs text-[#565e74]">Overall Risk Level</span>
           <div className="mt-1">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-red-100 border border-red-300 text-red-800 text-xs font-semibold">
-              <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse"></span>
-              High Risk - Review Required
+            <span
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold ${
+                riskData.risk_level === 'LOW'
+                  ? 'bg-emerald-100 border border-emerald-300 text-emerald-800'
+                  : riskData.risk_level === 'MEDIUM'
+                    ? 'bg-amber-100 border border-amber-300 text-amber-800'
+                    : 'bg-red-100 border border-red-300 text-red-800'
+              }`}
+            >
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  riskData.risk_level === 'LOW'
+                    ? 'bg-emerald-600'
+                    : riskData.risk_level === 'MEDIUM'
+                      ? 'bg-amber-600'
+                      : 'bg-red-600'
+                }`}
+              />
+              {riskData.risk_level ? `${riskData.risk_level} Risk` : 'Risk unavailable'}
             </span>
           </div>
           <div className="mt-1 text-xs text-[#565e74] flex items-center justify-between">
-            <span>Escalated to Operation Board</span>
+            <span>
+              {apiMode === 'live' ? 'Live backend risk assessment' : 'Demonstration data'}
+            </span>
             <ArrowRight className="w-3 h-3 text-[#2a14b4] opacity-0 group-hover:opacity-100 transition-opacity" />
           </div>
         </div>
