@@ -1,9 +1,11 @@
-from dataclasses import dataclass
-
 import numpy as np
 import pandas as pd
 
 from model import ProspectivityModel
+from shared.mnsight_io.schemas.prospectivity import (
+    ProspectivityClass,
+    ProspectivityResult,
+)
 
 
 # Presentation thresholds for a model-derived prospectivity score.
@@ -12,26 +14,17 @@ LOW_THRESHOLD = 33.33
 HIGH_THRESHOLD = 66.67
 
 
-@dataclass
-class ProspectivityPrediction:
-    grid_id: str
-    latitude: float
-    longitude: float
-    prospectivity_score: float
-    prospectivity_class: str
-
-
-def classify_prospectivity(score: float) -> str:
+def classify_prospectivity(score: float) -> ProspectivityClass:
     if not 0 <= score <= 100:
         raise ValueError("Prospectivity score must be between 0 and 100.")
 
     if score < LOW_THRESHOLD:
-        return "LOW"
+        return ProspectivityClass.LOW
 
     if score < HIGH_THRESHOLD:
-        return "MEDIUM"
+        return ProspectivityClass.MEDIUM
 
-    return "HIGH"
+    return ProspectivityClass.HIGH
 
 
 def predict_prospectivity(
@@ -40,7 +33,7 @@ def predict_prospectivity(
     grid_ids: pd.Series,
     latitudes: pd.Series,
     longitudes: pd.Series,
-) -> list[ProspectivityPrediction]:
+) -> list[ProspectivityResult]:
     if features.empty:
         raise ValueError("Prediction feature matrix is empty.")
 
@@ -93,12 +86,13 @@ def predict_prospectivity(
         score = float(np.clip(probability * 100.0, 0.0, 100.0))
 
         predictions.append(
-            ProspectivityPrediction(
-                grid_id=str(grid_id),
+            ProspectivityResult(
+                record_id=str(grid_id),
                 latitude=float(latitude),
                 longitude=float(longitude),
                 prospectivity_score=round(score, 2),
                 prospectivity_class=classify_prospectivity(score),
+                model_version="mt4-v1.0.0",
             )
         )
 

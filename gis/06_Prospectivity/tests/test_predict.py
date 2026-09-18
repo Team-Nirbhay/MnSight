@@ -5,11 +5,13 @@ import pandas as pd
 import pytest
 
 MODULE_DIR = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = MODULE_DIR.parents[1]
 sys.path.insert(0, str(MODULE_DIR))
+sys.path.insert(0, str(PROJECT_ROOT))
 
 from model import train_random_forest
 from predict import classify_prospectivity, predict_prospectivity
-
+from shared.mnsight_io.schemas.prospectivity import ProspectivityClass
 
 FEATURES = [
     "elevation_m",
@@ -44,18 +46,18 @@ def make_training_data():
 
 
 def test_low_classification():
-    assert classify_prospectivity(0) == "LOW"
-    assert classify_prospectivity(20) == "LOW"
+    assert classify_prospectivity(0) == ProspectivityClass.LOW
+    assert classify_prospectivity(20) == ProspectivityClass.LOW
 
 
 def test_medium_classification():
-    assert classify_prospectivity(33.33) == "MEDIUM"
-    assert classify_prospectivity(50) == "MEDIUM"
+    assert classify_prospectivity(33.33) == ProspectivityClass.MEDIUM
+    assert classify_prospectivity(50) == ProspectivityClass.MEDIUM
 
 
 def test_high_classification():
-    assert classify_prospectivity(66.67) == "HIGH"
-    assert classify_prospectivity(100) == "HIGH"
+    assert classify_prospectivity(66.67) == ProspectivityClass.HIGH
+    assert classify_prospectivity(100) == ProspectivityClass.HIGH
 
 
 def test_invalid_score_is_rejected():
@@ -86,10 +88,12 @@ def test_predictions_have_valid_output():
     for prediction in predictions:
         assert 0 <= prediction.prospectivity_score <= 100
         assert prediction.prospectivity_class in {
-            "LOW",
-            "MEDIUM",
-            "HIGH",
+            ProspectivityClass.LOW,
+            ProspectivityClass.MEDIUM,
+            ProspectivityClass.HIGH,
         }
+        assert prediction.record_id.startswith("CELL_")
+        assert prediction.model_version == "mt4-v1.0.0"
 
 
 def test_prediction_metadata_length_mismatch_is_rejected():
