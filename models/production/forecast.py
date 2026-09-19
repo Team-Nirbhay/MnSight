@@ -98,6 +98,13 @@ class ProductionForecaster:
             "record_date"
         ).reset_index(drop=True)
 
+        last_historical_date = historical["record_date"].max()
+
+        if future["record_date"].iloc[0] <= last_historical_date:
+            raise ValueError(
+                "Future forecast dates must be strictly after the last historical date."
+            )
+
         if len(future) < horizon_days:
             raise ValueError(
                 f"At least {horizon_days} future records "

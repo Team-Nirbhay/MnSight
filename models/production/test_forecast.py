@@ -115,3 +115,22 @@ def test_forecast_with_independent_future_inputs(dataset):
     assert len(forecast_points)==7
     assert [point.date for point in forecast_points]==future_data["record_date"].dt.date.tolist()
     assert all(point.predicted_production>=0 for point in forecast_points)
+def test_forecast_rejects_non_future_dates(dataset):
+    historical_data=dataset.iloc[-60:].copy()
+    last_historical_date=pd.to_datetime(historical_data["record_date"].max())
+    future_data=pd.DataFrame({
+        "record_date":pd.date_range(start=last_historical_date,periods=7,freq="D"),
+        "downtime_hours":[2.0]*7,
+        "blasting_delay_hours":[1.0]*7,
+        "working_hours":[8.0]*7,
+        "rainfall_mm":[0.0]*7,
+        "temperature_celsius":[28.0]*7,
+        "soil_moisture_percent":[45.0]*7,
+    })
+    forecaster=ProductionForecaster(model_version="xgb-v1")
+    with pytest.raises(ValueError,match="(?i)future"):
+        forecaster.forecast(
+            historical_data=historical_data,
+            future_data=future_data,
+            horizon_days=7,
+        )
