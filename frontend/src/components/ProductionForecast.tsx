@@ -64,7 +64,7 @@ export const ProductionForecast: React.FC<ProductionForecastProps> = ({
       'M01_Validated_7_Day_Production_Forecast.csv',
       'text/csv;charset=utf-8',
     );
-    onShowToast('Exported validated production forecast (CSV).');
+    onShowToast('Exported prepared demonstration forecast (CSV).');
   };
 
   const handleExportExcel = () => {
@@ -73,7 +73,7 @@ export const ProductionForecast: React.FC<ProductionForecastProps> = ({
       'M01_Validated_7_Day_Production_Forecast.xls',
       'application/vnd.ms-excel;charset=utf-8',
     );
-    onShowToast('Exported validated production forecast (Excel).');
+    onShowToast('Exported prepared demonstration forecast (Excel).');
   };
 
   return (
@@ -132,6 +132,11 @@ export const ProductionForecast: React.FC<ProductionForecastProps> = ({
             <span className={`rounded px-2 py-1 text-[10px] font-bold ${contractMode === 'live' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}`}>{contractMode === 'live' ? 'LIVE API' : 'DEMO FALLBACK'}</span>
           </div>
         </div>
+        {contractMode !== 'live' && (
+          <div className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
+            Demo mode is active: this forecast is contract-compatible sample data and is not authoritative for operational decisions.
+          </div>
+        )}
         {!mineId ? (
           <ContentState type="empty" title="Mine ID not registered" message="Only pilot mine M01 is confirmed. Select Balaghat Block-7 or wait for the backend mine registry." />
         ) : contractError ? (
@@ -153,7 +158,7 @@ export const ProductionForecast: React.FC<ProductionForecastProps> = ({
         <ContentState
           type="empty"
           title="Target and shortfall unavailable"
-          message="The production model supplied a validated forecast but no authoritative horizon-specific target. MnSight will not calculate a target from the annual benchmark or display an invented shortfall."
+          message="Prepared demonstration forecast available, but no authoritative horizon-specific target was returned by the API. MnSight will not calculate a target from the annual benchmark or display an invented shortfall."
         />
       )}
 
@@ -235,7 +240,7 @@ export const ProductionForecast: React.FC<ProductionForecastProps> = ({
               Production Trajectory: Actual Run-Rate vs. Forecast Model (Weeks 1 to 14)
             </h2>
             <p className="text-xs text-[#565e74]">
-              Illustrative uncertainty band for W12–W14; validated intervals will come from the project API
+              Illustrative uncertainty band for W12–W14; non-authoritative intervals are shown until the project API is available
             </p>
           </div>
 

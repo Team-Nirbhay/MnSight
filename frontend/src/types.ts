@@ -25,7 +25,7 @@ export interface ProspectivityArea {
   coordinates: string;
   areaKm2: number;
   depthEstimate: string;
-  confidence: 'HIGH CONFIDENCE' | 'MODERATE CONFIDENCE' | 'LOW CONFIDENCE';
+  confidence: string;
   description: string;
   evidence: {
     structuralLineaments: number;
@@ -129,3 +129,14 @@ export interface ProspectivityResult {
   timestamp?: string;
 }
 
+// GET /api/prospectivity returns this shared array contract. Optional fields
+// support older summary responses without changing the endpoint's primary type.
+export type ProspectivityApiResponse = ProspectivityResult[] & {
+  available?: boolean;
+  mine_id?: string | null;
+  prospectivity_score?: number | null;
+  model_name?: string | null;
+  model_version?: string | null;
+  data_source?: string | null;
+  message?: string;
+};

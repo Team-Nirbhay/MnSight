@@ -11,6 +11,9 @@ export const DataStateBanner: React.FC<Props> = ({ state, filter, onRetry }) => 
       {state.mode === 'loading' ? <LoaderCircle className="h-4 w-4 animate-spin" /> : state.mode === 'live' ? <Wifi className="h-4 w-4 text-emerald-700" /> : <Database className="h-4 w-4 text-amber-700" />}
       <strong>{state.mode === 'loading' ? 'Loading data' : state.mode === 'live' ? 'Live API' : 'Demonstration fallback'}</strong>
       <span className="text-[#565e74]">{state.message}</span>
+      {state.mode !== 'live' && (
+        <span className="rounded bg-amber-100 px-1.5 py-0.5 font-semibold text-amber-900">Non-authoritative</span>
+      )}
     </div>
     <div className="flex items-center gap-3 text-[#565e74]">
       <span className="hidden lg:inline">{filter.mine} · {filter.period}</span>

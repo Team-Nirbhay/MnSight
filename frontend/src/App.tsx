@@ -99,7 +99,7 @@ export function App() {
           filter={filter}
           onFilterChange={handleFilterChange}
           onReset={handleResetFilters}
-          extraMeta="Prepared sample • Validated model output pending API connection"
+          extraMeta="Prepared sample • DEMO / FALLBACK output pending API connection"
         />
         <DataStateBanner state={connection} filter={filter} onRetry={() => void refreshConnection()} />
 

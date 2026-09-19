@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DashboardApiError, loadProductionForecast, loadShortfallRisk } from '../src/services/dashboardApi';
+import { DashboardApiError, loadProductionForecast, loadProspectivity, loadShortfallRisk } from '../src/services/dashboardApi';
 
 test('forecast request follows the frozen mnsight_io API contract', async () => {
   let requestedUrl = '';
@@ -64,4 +64,29 @@ test('controlled backend error is not hidden by fallback data', async () => {
     () => loadShortfallRisk('M99', 'http://localhost:8000', fetcher as typeof fetch),
     (error: unknown) => error instanceof DashboardApiError && error.status === 404,
   );
+});
+
+test('prospectivity response follows the exact availability contract', async () => {
+  const fetcher = async () => new Response(JSON.stringify({
+    available: true,
+    mine_id: 'M01',
+    prospectivity_score: 72.5,
+    model_name: 'pending',
+    model_version: 'pending',
+    data_source: null,
+    message: 'Ground truth pending',
+  }), { status: 200, headers: { 'content-type': 'application/json' } });
+  const result = await loadProspectivity('http://localhost:8000', fetcher as typeof fetch);
+  assert.equal(result.mode, 'live');
+  assert.equal(result.data.available, true);
+  assert.equal(result.data.prospectivity_score, 72.5);
+  assert.equal(result.cells.length, 0);
+});
+
+test('invalid prospectivity response uses demonstration fallback', async () => {
+  const fetcher = async () => new Response(JSON.stringify({ available: true, message: 42 }), { status: 200 });
+  const result = await loadProspectivity('http://localhost:8000', fetcher as typeof fetch);
+  assert.equal(result.mode, 'demo');
+  assert.equal(result.cells.length, 0);
+  assert.match(result.message, /fallback|fixtures/i);
 });

@@ -12,8 +12,8 @@ export const PROSPECTIVITY_AREAS: ProspectivityArea[] = [
     coordinates: "21°54'N 80°12'E",
     areaKm2: 4.2,
     depthEstimate: '65m – 140m (Unconsolidated Overburden 18m)',
-    confidence: 'HIGH CONFIDENCE',
-    description: 'Southwest shear zone showing intense hydrothermal manganese replacement aligned with regional Sausar group foliation.',
+    confidence: 'PROVISIONAL GIS / DEMONSTRATION',
+    description: 'Southwest shear zone candidate area in provisional GIS review; not a validated predictive model output.',
     evidence: {
       structuralLineaments: 0.88,
       magneticHighAnomaly: 0.84,
@@ -32,8 +32,8 @@ export const PROSPECTIVITY_AREAS: ProspectivityArea[] = [
     coordinates: "21°56'N 80°15'E",
     areaKm2: 2.8,
     depthEstimate: '90m – 180m (Quartzite Capping 32m)',
-    confidence: 'MODERATE CONFIDENCE',
-    description: 'Northward extension fold limb contact between Mansar pelitic schists and Tirodi biotite gneiss.',
+    confidence: 'PROVISIONAL GIS / DEMONSTRATION',
+    description: 'Northward extension fold limb contact in provisional GIS review; not a trained or validated model prediction.',
     evidence: {
       structuralLineaments: 0.65,
       magneticHighAnomaly: 0.61,
@@ -52,8 +52,8 @@ export const PROSPECTIVITY_AREAS: ProspectivityArea[] = [
     coordinates: "21°53'N 80°18'E",
     areaKm2: 5.1,
     depthEstimate: '140m – 220m (Thick Alluvium 45m)',
-    confidence: 'LOW CONFIDENCE',
-    description: 'Sedimentary baseline boundary with weak electromagnetic response and localized manganese staining on joint surfaces.',
+    confidence: 'PROVISIONAL GIS / DEMONSTRATION',
+    description: 'Sedimentary baseline boundary in provisional GIS review; not a validated prospectivity score or trained-model output.',
     evidence: {
       structuralLineaments: 0.35,
       magneticHighAnomaly: 0.28,

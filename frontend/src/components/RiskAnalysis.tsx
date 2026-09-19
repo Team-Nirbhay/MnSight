@@ -85,6 +85,11 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
           </div>
           <span className={`rounded px-2 py-1 text-[10px] font-bold ${contractMode === 'live' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}`}>{contractMode === 'live' ? 'LIVE API' : 'DEMO FALLBACK'}</span>
         </div>
+        {contractMode !== 'live' && (
+          <div className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
+            Demo mode is active: this risk output is sample data only and is not used as an operational risk signal.
+          </div>
+        )}
         {!mineId ? (
           <ContentState type="empty" title="Mine ID not registered" message="Only pilot mine M01 is confirmed. Other mine names are not hard-coded." />
         ) : contractError ? (

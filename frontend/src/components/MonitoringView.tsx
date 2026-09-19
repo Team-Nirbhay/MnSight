@@ -61,10 +61,12 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={handleRefreshTelemetry}
-            className="px-2.5 py-1 bg-white border border-[#c7c4d7] hover:bg-[#eff4ff] text-xs font-medium rounded flex items-center gap-1.5 transition-colors text-[#0b1c30] cursor-pointer"
+            disabled={true}
+            className="px-2.5 py-1 bg-slate-200 border border-[#c7c4d7] text-xs font-medium rounded flex items-center gap-1.5 transition-colors text-slate-500 cursor-not-allowed"
+            aria-label="Sync feeds disabled because no live telemetry endpoint is connected"
           >
             <RefreshCw className="w-3.5 h-3.5 text-[#565e74]" />
-            <span>Sync Feeds</span>
+            <span>Sync Feeds (Demo Disabled)</span>
           </button>
         </div>
       </div>
@@ -73,9 +75,8 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
       <div className="space-y-2">
         <h2 className="text-xs font-semibold text-[#0b1c30] flex items-center gap-1.5">
           <AlertTriangle className="w-4 h-4 text-amber-600" />
-          <span>Active Telemetry Anomalies ({alerts.filter((a) => !a.acknowledged).length} unacknowledged)</span>
+          <span>DEMO TELEMETRY Anomalies ({alerts.filter((a) => !a.acknowledged).length} unacknowledged)</span>
         </h2>
-
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {alerts.map((alert) => (
             <div
@@ -109,12 +110,12 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
               </div>
 
               <p className="text-xs text-[#464554] mt-1.5 leading-relaxed">
-                {alert.description}
+                {alert.description} (DEMO TELEMETRY)
               </p>
 
               <div className="mt-3 pt-2 border-t border-[#c7c4d7]/50 flex items-center justify-between text-xs">
                 <span className="font-mono text-[11px] text-[#565e74]">
-                  Trigger: {alert.sensorId}
+                  Trigger: {alert.sensorId} (DEMO SENSOR)
                 </span>
                 <button
                   onClick={() => onAcknowledgeAlert(alert.id)}
@@ -200,7 +201,7 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
                           {asset.name}
                         </h3>
                         <span className="text-[10px] text-[#565e74] block">
-                          {asset.type}
+                          Prepared demonstration sensor feeds for Balaghat crushing yard, haul fleets, and underground hoists
                         </span>
                       </div>
                     </div>
@@ -223,7 +224,7 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
                       Location: <span className="text-[#0b1c30]">{asset.location}</span>
                     </div>
                     <div className="p-2 rounded bg-white border border-[#c7c4d7]/60 font-mono text-[11px] text-[#0b1c30]">
-                      {asset.telemetryMetric}
+                      {asset.telemetryMetric} (DEMO TELEMETRY)
                     </div>
                   </div>
                 </div>

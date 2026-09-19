@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { PROSPECTIVITY_AREAS } from '../data/mockData';
 import { ProspectivityArea, ProspectivityResult } from '../types';
-import { loadProspectivity } from '../services/dashboardApi';
 import { downloadFile, rowsToCsv, rowsToExcelHtml } from '../utils/fileExport';
+import { loadProspectivity } from '../services/dashboardApi';
 import {
   Compass,
   Layers,
@@ -12,7 +12,6 @@ import {
   CheckCircle,
   Download,
   FileText,
-  AlertTriangle,
   Info,
   MapPin,
   Crosshair,
@@ -78,6 +77,10 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
     'Geochemical Assays (%)', 'Historical Core Proximity (%)',
     'Geometry Type', 'Geometry WKT',
   ];
+  const statusNotice = prospectivityMode === 'live'
+    ? 'LIVE API — Model readiness: prospectivity training blocked; verified ground truth pending (P=0, N=0 verified in-grid).'
+    : 'DEMONSTRATION FALLBACK — Prospectivity training blocked; verified ground truth pending (P=0, N=0 verified in-grid).';
+  const returnedCellCount = prospectivityResults.length;
   const polygonWkt = 'POLYGON((80.201 21.901, 80.215 21.905, 80.225 21.895, 80.210 21.885, 80.201 21.901))';
   const geoRows = [[
     selectedArea.name,
@@ -124,7 +127,7 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
             Exploration Prospectivity Workspace
           </h1>
           <p className="text-xs text-[#565e74]">
-            Geological anomaly screening, multi-layer GIS evidence fusion, and target prioritization for Balaghat Sector 4 & 7
+            PROVISIONAL GIS / DEMONSTRATION anomaly screening, multi-layer evidence fusion, and target prioritization for Balaghat Sector 4 & 7
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -135,45 +138,21 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
         </div>
       </div>
 
-      {/* MT4 SYNTHETIC DEMO INTEGRATION BANNER */}
-      <div className="bg-amber-50 border border-amber-300 rounded-xl p-3.5 flex items-start gap-3 text-xs text-amber-950 shadow-xs">
-        <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-        <div className="space-y-1 w-full">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 font-bold text-amber-900">
-              <span className="px-2 py-0.5 rounded bg-amber-200 text-amber-900 border border-amber-400 text-[10px] uppercase tracking-wider font-extrabold">
-                DEMO / SYNTHETIC MODEL
-              </span>
-              <span>MT4 Synthetic Demo Model — NOT VALIDATED GEOLOGICAL PROSPECTIVITY ({prospectivityMode === 'live' ? 'Live API' : 'Fallback Fixture'})</span>
-            </div>
-            <span className="text-[11px] font-mono text-amber-800">
-              Contract: ProspectivityResult v{String(prospectivityResults[0]?.schema_version || '1.0')}
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 pt-0.5 pb-0.5">
-            <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-300 text-[10px] font-bold">
-              REAL MODE STATUS
-            </span>
-            <span className="text-rose-900 font-semibold text-[11px]">
-              Prospectivity training blocked — verified ground truth pending. (P=0, N=0 verified in-grid)
-            </span>
-          </div>
-          <p className="text-amber-800 leading-relaxed">
-            <strong>NOT VALIDATED GEOLOGICAL PROSPECTIVITY.</strong> Predictions are generated from synthetic training fixtures strictly to demonstrate the end-to-end software integration (GIS Grid → ML Training → Model Artifact → Backend FastAPI → Frontend React UI). The synthetic demo heuristic is intentionally feature-derived (using iron oxide, elevation, and slope) solely to verify software pipeline execution, not to assert geological validation or model accuracy. Zero authoritative public in-grid ground-truth boreholes exist for the Bharveli 357-cell grid.
-          </p>
-          {prospectivityResults.length > 0 && (
-            <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-amber-900 font-medium">
-              <span>Feature Grid Cells: <strong className="font-mono">{prospectivityResults.length}</strong></span>
-              <span>Model Artifact: <strong className="font-mono">{prospectivityResults[0]?.model_version || 'mt4-demo-rf-v1'}</strong></span>
-              <span>Selected Cell: <strong className="font-mono">{selectedCell?.record_id || 'CELL_0001'}</strong> ({selectedCell?.prospectivity_score ?? 0.0}% - {selectedCell?.prospectivity_class || 'LOW'})</span>
-            </div>
-          )}
-        </div>
+      <div className={`rounded border px-3 py-2 text-[11px] ${prospectivityMode === 'live' ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-amber-300 bg-amber-50 text-amber-900'}`}>
+        <div className="font-semibold">{statusNotice}</div>
+        <div className="mt-1">{prospectivityMode === 'live' ? `API grid cells returned: ${returnedCellCount}.` : `Prepared fallback grid cells: ${returnedCellCount} — DEMONSTRATION / PROVISIONAL only.`}</div>
       </div>
+
+      {prospectivityMode === 'live' && prospectivityResults.length > 0 && (
+        <div className="rounded border border-emerald-300 bg-emerald-50/50 px-3 py-2 text-[11px] text-emerald-950">
+          <span className="font-semibold">LIVE API grid cells:</span>{' '}
+          {prospectivityResults.slice(0, 5).map((cell) => `${cell.record_id} (${cell.prospectivity_score}/100, ${cell.prospectivity_class})`).join(' | ')}
+          {prospectivityResults.length > 5 ? ` | +${prospectivityResults.length - 5} more` : ''}
+        </div>
+      )}
 
       {/* Main Split Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-
         {/* Left Column: Interactive GIS Geological Canvas (8 cols) */}
         <div className="lg:col-span-8 bg-white border border-[#c7c4d7] rounded-xl p-4 shadow-xs flex flex-col space-y-3">
           {/* GIS Controls & Layer Selectors */}
@@ -201,7 +180,7 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
                 }`}
               >
                 <Crosshair className="w-3.5 h-3.5" />
-                <span>Magnetics (RTP)</span>
+                <span>Magnetics (RTP) — DEMO</span>
               </button>
 
               <button
@@ -224,7 +203,7 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
                 }`}
               >
                 <span className="w-2 h-2 rounded-full bg-red-600 inline-block"></span>
-                <span>Drillholes</span>
+                <span>Demo Drillholes</span>
               </button>
             </div>
 
@@ -235,8 +214,8 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
                 onChange={(e) => setBasemap(e.target.value as 'shaded' | 'satellite')}
                 className="bg-[#f8f9ff] border border-[#c7c4d7] rounded px-2 py-1 text-xs text-[#0b1c30] focus:outline-hidden cursor-pointer"
               >
-                <option value="shaded">Geological Relief</option>
-                <option value="satellite">Multispectral Satellite</option>
+                <option value="shaded">PROVISIONAL GIS Relief</option>
+                <option value="satellite">DEMO Satellite</option>
               </select>
 
               <div className="flex items-center border border-[#c7c4d7] rounded overflow-hidden">
@@ -660,7 +639,7 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
           {/* Index & Confidence Card */}
           <div className="p-3 rounded-lg bg-[#eff4ff] border border-[#c7c4d7]/70 flex items-center justify-between">
             <div>
-              <span className="text-xs text-[#565e74] block">Prospectivity Index</span>
+              <span className="text-xs text-[#565e74] block">Provisional GIS Index</span>
               <span className="font-mono text-2xl font-black text-[#2a14b4]">
                 {Math.round(selectedArea.index * 100)}/100
               </span>
@@ -671,7 +650,7 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
                 {selectedArea.confidence}
               </span>
               <span className="text-[11px] text-[#565e74] block mt-1">
-                IBM UNFC Class G2/G1
+                DEMONSTRATION / PROVISIONAL — not a validated prediction
               </span>
             </div>
           </div>

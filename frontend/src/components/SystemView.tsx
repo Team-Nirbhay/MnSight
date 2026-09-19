@@ -63,10 +63,10 @@ export const SystemView: React.FC<SystemViewProps> = ({
         <div className="p-3 bg-emerald-50 border border-emerald-300 rounded-xl text-xs text-emerald-900 flex items-center justify-between shadow-xs">
           <div className="flex items-center gap-2">
             <CheckCircle className="w-4 h-4 text-emerald-600" />
-            <span className="font-semibold">Frontend demo check complete:</span>
-            <span>Navigation and prepared fixtures are available. Backend, GIS and model services are not verified here.</span>
+            <span className="font-semibold">Demo check complete:</span>
+            <span>Prepared frontend fixtures render correctly; backend, GIS and model services still await validation.</span>
           </div>
-          <span className="font-mono text-[11px] text-emerald-800 font-bold">FRONTEND READY</span>
+          <span className="font-mono text-[11px] text-emerald-800 font-bold">DEMO MODE</span>
         </div>
       )}
 
@@ -98,7 +98,7 @@ export const SystemView: React.FC<SystemViewProps> = ({
             Time-Series Run-Rate Forecaster
           </h2>
           <p className="text-xs text-[#565e74] leading-relaxed">
-            Forecast service is awaiting a validated backend model and agreed API response schema.
+            Forecast service is awaiting a validated backend model and agreed API response schema; this UI remains non-authoritative in demo mode.
           </p>
           <div className="pt-2 text-[11px] font-mono text-[#4338ca] flex items-center justify-between border-t border-[#c7c4d7]/60">
             <span>Model: supplied by forecast team</span>
