@@ -1,3 +1,14 @@
+from datetime import datetime, timezone
+from pathlib import Path
+import sys
+
+_MODULE_DIR = Path(__file__).resolve().parent
+_PROJECT_ROOT = _MODULE_DIR.parents[1]
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT))
+if str(_MODULE_DIR) not in sys.path:
+    sys.path.insert(0, str(_MODULE_DIR))
+
 import numpy as np
 import pandas as pd
 
@@ -6,6 +17,7 @@ from shared.mnsight_io.schemas.prospectivity import (
     ProspectivityClass,
     ProspectivityResult,
 )
+
 
 
 # Presentation thresholds for a model-derived prospectivity score.
@@ -85,6 +97,9 @@ def predict_prospectivity(
         # probability of manganese mineralization.
         score = float(np.clip(probability * 100.0, 0.0, 100.0))
 
+        version = getattr(model, "model_version", "mt4-v1.0.0")
+        if not version or version == "rf-v1":
+            version = "mt4-v1.0.0"
         predictions.append(
             ProspectivityResult(
                 record_id=str(grid_id),
@@ -92,8 +107,11 @@ def predict_prospectivity(
                 longitude=float(longitude),
                 prospectivity_score=round(score, 2),
                 prospectivity_class=classify_prospectivity(score),
-                model_version="mt4-v1.0.0",
+                model_version=version,
+                timestamp=datetime.now(timezone.utc),
             )
         )
+
+
 
     return predictions

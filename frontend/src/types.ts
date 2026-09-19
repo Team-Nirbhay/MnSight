@@ -125,18 +125,18 @@ export interface ProspectivityResult {
   prospectivity_score: number;
   prospectivity_class: 'LOW' | 'MEDIUM' | 'HIGH';
   model_version: string;
-  schema_version: number;
-  timestamp: string;
+  schema_version: string | number;
+  timestamp?: string;
 }
 
-export interface ProspectivityApiResponse {
-  available: boolean;
+// GET /api/prospectivity returns this shared array contract. Optional fields
+// support older summary responses without changing the endpoint's primary type.
+export type ProspectivityApiResponse = ProspectivityResult[] & {
+  available?: boolean;
   mine_id?: string | null;
   prospectivity_score?: number | null;
   model_name?: string | null;
   model_version?: string | null;
   data_source?: string | null;
-  message: string;
-  cells?: unknown;
-  grid_cells?: unknown;
-}
+  message?: string;
+};

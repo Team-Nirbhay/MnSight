@@ -1,6 +1,6 @@
 import { ApiErrorResponse, ProductionForecastResult, ShortfallResult, ProspectivityApiResponse, ProspectivityResult } from '../types';
-import { FALLBACK_FORECAST, FALLBACK_SHORTFALL } from '../data/contractFallback';
 import { isProspectivityResult } from '../utils/prospectivity';
+import { FALLBACK_PROSPECTIVITY, FALLBACK_FORECAST, FALLBACK_SHORTFALL } from '../data/contractFallback';
 
 export type ConnectionMode = 'loading' | 'live' | 'demo';
 
@@ -79,8 +79,17 @@ function isProspectivityApiResponse(value: unknown): value is ProspectivityApiRe
 }
 
 function validatedCells(value: unknown): ProspectivityResult[] | null {
-  if (!Array.isArray(value) || value.length === 0 || !value.every(isProspectivityResult)) return null;
+  if (!Array.isArray(value) || !value.every(isProspectivityResult)) return null;
   return value;
+}
+
+function fallbackProspectivity(message: string): ProspectivityDataResult {
+  return {
+    data: FALLBACK_PROSPECTIVITY,
+    cells: [],
+    mode: 'demo',
+    message,
+  };
 }
 
 export function loadProductionForecast(
@@ -114,38 +123,34 @@ export async function loadProspectivity(
   baseUrl = apiBaseUrl,
   fetcher: Fetcher = fetch,
 ): Promise<ProspectivityDataResult> {
-  const fallback: ProspectivityDataResult = {
-    data: { available: false, message: 'Prospectivity data unavailable; prepared demonstration fixtures are shown.' },
-    cells: [],
-    mode: 'demo',
-    message: 'Prospectivity endpoint unavailable; prepared demonstration fixtures are shown.',
-  };
-  if (!baseUrl) return fallback;
+  const fallbackMessage = 'Prospectivity endpoint unavailable; prepared demonstration fixtures are shown.';
+  if (!baseUrl) return fallbackProspectivity(fallbackMessage);
 
   try {
     const response = await fetcher(`${baseUrl}/api/prospectivity`);
     const payload: unknown = await response.json();
     if (!response.ok) throw new DashboardApiError(response.status, payload as ApiErrorResponse);
 
-    if (Array.isArray(payload)) {
-      const cells = validatedCells(payload);
-      if (!cells) return fallback;
-      return {
-        data: { available: true, message: 'Live prospectivity grid response', cells },
-        cells,
-        mode: 'live',
-        message: 'Live backend response',
-      };
+    const cells = validatedCells(payload);
+    if (cells) {
+      return { data: cells, cells, mode: 'live', message: 'Live backend response' };
     }
 
-    if (!isProspectivityApiResponse(payload) || !payload.available) return fallback;
-    const cells = validatedCells(payload.cells) ?? validatedCells(payload.grid_cells) ?? [];
-    return { data: payload, cells, mode: 'live', message: 'Live backend response' };
+    if (typeof payload === 'object' && payload !== null && !Array.isArray(payload)) {
+      const summary = payload as Record<string, unknown>;
+      if (summary.available === true && typeof summary.message === 'string') {
+        const data = [] as ProspectivityApiResponse;
+        Object.assign(data, summary);
+        return { data, cells: [], mode: 'live', message: 'Live backend response' };
+      }
+    }
+
+    return fallbackProspectivity(fallbackMessage);
   } catch (error) {
-    return fallback;
+    if (error instanceof DashboardApiError) throw error;
+    return fallbackProspectivity(fallbackMessage);
   }
 }
-
 export async function checkDashboardApi(): Promise<DashboardConnectionState> {
   if (!apiBaseUrl) {
     return { mode: 'demo', message: 'Prepared sample data is active. Set VITE_API_BASE_URL to connect the project API.' };

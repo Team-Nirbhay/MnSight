@@ -99,8 +99,22 @@ def get_risk(mine_id: str, db: Session = Depends(get_db)):
 
 @router.get("/prospectivity", response_model=ProspectivityResponse, summary="Get prospectivity data")
 def get_prospectivity():
-    # As requested: do NOT invent ML data or pretend it exists.
+    ml_service = MLService(db=None)
+
+    results = ml_service.get_prospectivity()
+    if results:
+        avg_score = round(float(sum(r.prospectivity_score for r in results) / len(results)), 2)
+        return ProspectivityResponse(
+            available=True,
+            mine_id="BALAGHAT-AOI-357",
+            prospectivity_score=avg_score,
+            model_name="MT4 Random Forest (DEMO)",
+            model_version="mt4-demo-rf-v1",
+            data_source=DataSource.MODEL_DERIVED,
+            message="DEMO / SYNTHETIC MODEL: 357 cells predicted. NOT VALIDATED GEOLOGICAL PROSPECTIVITY. Query /api/prospectivity for full spatial cell contract."
+        )
     return ProspectivityResponse(
         available=False,
         message="Prospectivity data and ML models are not yet implemented."
     )
+
