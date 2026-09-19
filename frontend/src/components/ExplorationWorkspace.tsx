@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { PROSPECTIVITY_AREAS } from '../data/mockData';
-import { ProspectivityArea } from '../types';
+import { ProspectivityArea, ProspectivityResult } from '../types';
 import { downloadFile, rowsToCsv, rowsToExcelHtml } from '../utils/fileExport';
+import { loadProspectivity } from '../services/dashboardApi';
+import { ExplorationMap } from './ExplorationMap';
 import {
   Compass,
   Layers,
@@ -39,6 +41,8 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
     'area-c': false,
   });
   const [hoveredBorehole, setHoveredBorehole] = useState<string | null>(null);
+  const [prospectivityMode, setProspectivityMode] = useState<'live' | 'demo'>('demo');
+  const [prospectivityCells, setProspectivityCells] = useState<ProspectivityResult[]>([]);
 
   const selectedArea =
     PROSPECTIVITY_AREAS.find((a) => a.id === selectedAreaId) || PROSPECTIVITY_AREAS[0];
@@ -60,7 +64,20 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
     'Geochemical Assays (%)', 'Historical Core Proximity (%)',
     'Geometry Type', 'Geometry WKT',
   ];
-  const demoNotice = 'Model training blocked: 357 candidate cells, 0 verified positive labels and 0 verified negative labels.';
+  useEffect(() => {
+    let active = true;
+    void loadProspectivity().then((result) => {
+      if (!active) return;
+      setProspectivityMode(result.mode);
+      setProspectivityCells(result.cells);
+    });
+    return () => { active = false; };
+  }, []);
+
+  const statusNotice = prospectivityMode === 'live'
+    ? 'LIVE API — Model readiness: prospectivity training blocked; verified ground truth pending (P=0, N=0 verified in-grid).'
+    : 'DEMONSTRATION FALLBACK — Prospectivity training blocked; verified ground truth pending (P=0, N=0 verified in-grid).';
+  const returnedCellCount = prospectivityMode === 'live' ? prospectivityCells.length : PROSPECTIVITY_AREAS.length;
   const polygonWkt = 'POLYGON((80.201 21.901, 80.215 21.905, 80.225 21.895, 80.210 21.885, 80.201 21.901))';
   const geoRows = [[
     selectedArea.name,
@@ -118,14 +135,26 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
         </div>
       </div>
 
-      <div className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
-        {demoNotice}
+      <div className={`rounded border px-3 py-2 text-[11px] ${prospectivityMode === 'live' ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-amber-300 bg-amber-50 text-amber-900'}`}>
+        <div className="font-semibold">{statusNotice}</div>
+        <div className="mt-1">{prospectivityMode === 'live' ? `API grid cells returned: ${returnedCellCount}.` : `Prepared fallback grid cells: ${returnedCellCount} — DEMONSTRATION / PROVISIONAL only.`}</div>
       </div>
+
+      {prospectivityMode === 'live' && prospectivityCells.length > 0 && (
+        <div className="rounded border border-emerald-300 bg-emerald-50/50 px-3 py-2 text-[11px] text-emerald-950">
+          <span className="font-semibold">LIVE API grid cells:</span>{' '}
+          {prospectivityCells.slice(0, 5).map((cell) => `${cell.record_id} (${cell.prospectivity_score}/100, ${cell.prospectivity_class})`).join(' | ')}
+          {prospectivityCells.length > 5 ? ` | +${prospectivityCells.length - 5} more` : ''}
+        </div>
+      )}
 
       {/* Main Split Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div className="lg:col-span-8">
+          <ExplorationMap />
+        </div>
         {/* Left Column: Interactive GIS Geological Canvas (8 cols) */}
-        <div className="lg:col-span-8 bg-white border border-[#c7c4d7] rounded-xl p-4 shadow-xs flex flex-col space-y-3">
+        <div className="hidden lg:col-span-8 bg-white border border-[#c7c4d7] rounded-xl p-4 shadow-xs flex flex-col space-y-3">
           {/* GIS Controls & Layer Selectors */}
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#c7c4d7]/60 text-xs">
             {/* Layer toggles */}
@@ -610,7 +639,7 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
           {/* Index & Confidence Card */}
           <div className="p-3 rounded-lg bg-[#eff4ff] border border-[#c7c4d7]/70 flex items-center justify-between">
             <div>
-              <span className="text-xs text-[#565e74] block">Prospectivity Index</span>
+              <span className="text-xs text-[#565e74] block">Provisional GIS Index</span>
               <span className="font-mono text-2xl font-black text-[#2a14b4]">
                 {Math.round(selectedArea.index * 100)}/100
               </span>
@@ -621,7 +650,7 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
                 {selectedArea.confidence}
               </span>
               <span className="text-[11px] text-[#565e74] block mt-1">
-                IBM UNFC Class G2/G1
+                DEMONSTRATION / PROVISIONAL — not a validated prediction
               </span>
             </div>
           </div>

@@ -128,3 +128,15 @@ export interface ProspectivityResult {
   schema_version: number;
   timestamp: string;
 }
+
+export interface ProspectivityApiResponse {
+  available: boolean;
+  mine_id?: string | null;
+  prospectivity_score?: number | null;
+  model_name?: string | null;
+  model_version?: string | null;
+  data_source?: string | null;
+  message: string;
+  cells?: unknown;
+  grid_cells?: unknown;
+}

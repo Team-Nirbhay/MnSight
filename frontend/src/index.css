@@ -13,6 +13,25 @@
   font-family: 'JetBrains Mono', monospace;
 }
 
+.leaflet-control-button {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid #c7c4d7;
+  border-radius: 0.25rem;
+  background: #ffffff;
+  color: #0b1c30;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.2);
+}
+
+.leaflet-control-button:hover { background: #eff4ff; }
+
 .skip-link {
   position: fixed;
   left: 1rem;

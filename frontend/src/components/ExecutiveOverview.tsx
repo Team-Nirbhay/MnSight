@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ScreenId } from '../types';
 import { loadProductionForecast, loadShortfallRisk } from '../services/dashboardApi';
 import { FALLBACK_FORECAST, FALLBACK_SHORTFALL } from '../data/contractFallback';
+import { ExplorationMap } from './ExplorationMap';
 import {
   Layers,
   Maximize2,
@@ -224,10 +225,12 @@ export const ExecutiveOverview: React.FC<ExecutiveOverviewProps> = ({ onNavigate
             </div>
           </div>
 
+          <ExplorationMap compact onExpand={() => onNavigate('exploration')} />
+
           {/* Geological Map SVG Canvas */}
           <div
             onClick={() => onNavigate('exploration')}
-            className="relative w-full h-80 my-3 bg-[#f1f5f9] border border-[#c7c4d7]/70 rounded-lg overflow-hidden flex items-center justify-center cursor-pointer group"
+            className="hidden relative w-full h-80 my-3 bg-[#f1f5f9] border border-[#c7c4d7]/70 rounded-lg overflow-hidden flex items-center justify-center cursor-pointer group"
           >
             {!hasLiveOpsData && (
               <div className="absolute left-3 top-3 z-10 rounded bg-amber-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-900 border border-amber-300">
