@@ -60,6 +60,7 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
     'Geochemical Assays (%)', 'Historical Core Proximity (%)',
     'Geometry Type', 'Geometry WKT',
   ];
+  const demoNotice = 'Model training blocked: 357 candidate cells, 0 verified positive labels and 0 verified negative labels.';
   const polygonWkt = 'POLYGON((80.201 21.901, 80.215 21.905, 80.225 21.895, 80.210 21.885, 80.201 21.901))';
   const geoRows = [[
     selectedArea.name,
@@ -106,7 +107,7 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
             Exploration Prospectivity Workspace
           </h1>
           <p className="text-xs text-[#565e74]">
-            Geological anomaly screening, multi-layer GIS evidence fusion, and target prioritization for Balaghat Sector 4 & 7
+            PROVISIONAL GIS / DEMONSTRATION anomaly screening, multi-layer evidence fusion, and target prioritization for Balaghat Sector 4 & 7
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -115,6 +116,10 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
             Balaghat Quadrant 64C/5
           </span>
         </div>
+      </div>
+
+      <div className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
+        {demoNotice}
       </div>
 
       {/* Main Split Grid */}
@@ -146,7 +151,7 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
                 }`}
               >
                 <Crosshair className="w-3.5 h-3.5" />
-                <span>Magnetics (RTP)</span>
+                <span>Magnetics (RTP) — DEMO</span>
               </button>
 
               <button
@@ -169,7 +174,7 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
                 }`}
               >
                 <span className="w-2 h-2 rounded-full bg-red-600 inline-block"></span>
-                <span>Drillholes</span>
+                <span>Demo Drillholes</span>
               </button>
             </div>
 
@@ -180,8 +185,8 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
                 onChange={(e) => setBasemap(e.target.value as 'shaded' | 'satellite')}
                 className="bg-[#f8f9ff] border border-[#c7c4d7] rounded px-2 py-1 text-xs text-[#0b1c30] focus:outline-hidden cursor-pointer"
               >
-                <option value="shaded">Geological Relief</option>
-                <option value="satellite">Multispectral Satellite</option>
+                <option value="shaded">PROVISIONAL GIS Relief</option>
+                <option value="satellite">DEMO Satellite</option>
               </select>
 
               <div className="flex items-center border border-[#c7c4d7] rounded overflow-hidden">

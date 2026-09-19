@@ -30,7 +30,14 @@ async function requestOrFallback<T>(
   baseUrl = apiBaseUrl,
   fetcher: Fetcher = fetch,
 ): Promise<DashboardDataResult<T>> {
-  if (!baseUrl) return { data: fallback, mode: 'demo', message: 'Contract-compatible demonstration data' };
+  if (!baseUrl) {
+    return {
+      data: fallback,
+      mode: 'demo',
+      message: 'No API base URL configured; showing contract-compatible demo data only. Not authoritative.',
+    };
+  }
+
   try {
     const response = await fetcher(`${baseUrl}${path}`);
     const payload = await response.json();
@@ -38,7 +45,14 @@ async function requestOrFallback<T>(
     return { data: payload as T, mode: 'live', message: 'Live backend response' };
   } catch (error) {
     if (error instanceof DashboardApiError) throw error;
-    return { data: fallback, mode: 'demo', message: 'Backend unavailable; contract-compatible fallback active' };
+    if (error instanceof Error && (error.name === 'AbortError' || /fetch|network|failed to fetch/i.test(error.message))) {
+      return {
+        data: fallback,
+        mode: 'demo',
+        message: 'Backend unavailable; contract-compatible demo data is active and should be treated as non-authoritative.',
+      };
+    }
+    throw error;
   }
 }
 

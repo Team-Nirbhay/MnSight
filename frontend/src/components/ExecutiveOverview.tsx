@@ -47,9 +47,11 @@ export const ExecutiveOverview: React.FC<ExecutiveOverviewProps> = ({ onNavigate
   }, [mineId]);
 
   const forecastValue = forecastData.forecast[0]?.predicted_production;
-  const targetValue = riskData.target;
-  const shortfallValue = riskData.shortfall;
-  
+  const targetValue = apiMode === 'live' ? riskData.target : null;
+  const shortfallValue = apiMode === 'live' ? riskData.shortfall : null;
+  const riskLevelLabel = riskData.risk_level ? `${riskData.risk_level} Risk` : 'Risk unavailable';
+  const hasLiveOpsData = apiMode === 'live';
+
   return (
     <div className="space-y-4">
       {/* Key Metric Row (Compact Divided Enterprise Bar) */}
@@ -61,13 +63,15 @@ export const ExecutiveOverview: React.FC<ExecutiveOverviewProps> = ({ onNavigate
           onClick={() => onNavigate('production')}
           className="p-4 flex flex-col justify-between hover:bg-[#f8f9ff] transition-colors cursor-pointer group"
         >
-          <span className="text-xs text-[#565e74]">Current Production</span>
+          <span className="text-xs text-[#565e74]">
+            Current Production{!hasLiveOpsData && ' — DEMONSTRATION SAMPLE'}
+          </span>
           <div className="mt-1 flex items-baseline gap-1">
             <span className="font-mono text-xl font-bold text-[#0b1c30]">910</span>
             <span className="text-xs text-[#565e74]">tonnes</span>
           </div>
           <div className="mt-1 text-xs text-[#464554] flex items-center justify-between">
-            <span>Baseline actual W11</span>
+            <span>{hasLiveOpsData ? 'Baseline actual W11' : 'Prepared sample value; not a live operational output'}</span>
             <ArrowRight className="w-3 h-3 text-[#2a14b4] opacity-0 group-hover:opacity-100 transition-opacity" />
           </div>
         </div>
@@ -76,7 +80,9 @@ export const ExecutiveOverview: React.FC<ExecutiveOverviewProps> = ({ onNavigate
           onClick={() => onNavigate('production')}
           className="p-4 flex flex-col justify-between hover:bg-[#f8f9ff] transition-colors cursor-pointer group"
         >
-          <span className="text-xs text-[#565e74]">Forecast Production</span>
+          <span className="text-xs text-[#565e74]">
+            Forecast Production{!hasLiveOpsData && ' — DEMONSTRATION SAMPLE'}
+          </span>
           <div className="mt-1 flex items-baseline gap-1">
             <span className="font-mono text-xl font-bold text-[#2a14b4]">
               {forecastValue !== undefined
@@ -86,7 +92,7 @@ export const ExecutiveOverview: React.FC<ExecutiveOverviewProps> = ({ onNavigate
             <span className="text-xs text-[#565e74]">tonnes/day</span>
           </div>
           <div className="mt-1 text-xs text-[#565e74] flex items-center justify-between">
-            <span>Projected weekend run-rate</span>
+            <span>{hasLiveOpsData ? 'Projected weekend run-rate' : 'Prepared sample value; not a live operational output'}</span>
             <ArrowRight className="w-3 h-3 text-[#2a14b4] opacity-0 group-hover:opacity-100 transition-opacity" />
           </div>
         </div>
@@ -95,13 +101,15 @@ export const ExecutiveOverview: React.FC<ExecutiveOverviewProps> = ({ onNavigate
           <span className="text-xs text-[#565e74]">Production Target</span>
           <div className="mt-1 flex items-baseline gap-1">
             <span className="font-mono text-xl font-bold text-[#0b1c30]">
-              {targetValue !== null
+              {targetValue !== null && targetValue !== undefined
                 ? targetValue.toLocaleString(undefined, { maximumFractionDigits: 0 })
                 : '—'}
             </span>
-            <span className="text-xs text-[#565e74]">tonnes</span>
+            <span className="text-xs text-[#565e74]">{hasLiveOpsData ? 'tonnes' : '—'}</span>
           </div>
-          <div className="mt-1 text-xs text-[#565e74]">Backend operational target</div>
+          <div className="mt-1 text-xs text-[#565e74]">
+            {hasLiveOpsData ? 'Backend operational target' : 'Target unavailable in demo mode'}
+          </div>
         </div>
 
         <div
@@ -130,17 +138,17 @@ export const ExecutiveOverview: React.FC<ExecutiveOverviewProps> = ({ onNavigate
                 riskData.status === 'NO_SHORTFALL' ? 'text-emerald-700' : 'text-red-700'
               }`}
             >
-              {shortfallValue !== null
+              {shortfallValue !== null && shortfallValue !== undefined
                 ? shortfallValue.toLocaleString(undefined, { maximumFractionDigits: 0 })
                 : '—'}
             </span>
-            <span className="text-xs text-[#565e74]">tonnes</span>
+            <span className="text-xs text-[#565e74]">{hasLiveOpsData ? 'tonnes' : '—'}</span>
           </div>
           <div className="mt-1 text-xs text-red-700 flex items-center justify-between">
             <span>
-              {riskData.status === 'NO_SHORTFALL'
-                ? 'No projected shortfall'
-                : 'Projected production shortfall'}
+              {hasLiveOpsData
+                ? (riskData.status === 'NO_SHORTFALL' ? 'No projected shortfall' : 'Projected production shortfall')
+                : 'Shortfall unavailable in fallback mode'}
             </span>
             <TrendingDown className="w-3 h-3 text-red-700" />
           </div>
@@ -175,7 +183,7 @@ export const ExecutiveOverview: React.FC<ExecutiveOverviewProps> = ({ onNavigate
           </div>
           <div className="mt-1 text-xs text-[#565e74] flex items-center justify-between">
             <span>
-              {apiMode === 'live' ? 'Live backend risk assessment' : 'Demonstration data'}
+              {apiMode === 'live' ? 'Live backend risk assessment' : 'DEMO / FALLBACK data'}
             </span>
             <ArrowRight className="w-3 h-3 text-[#2a14b4] opacity-0 group-hover:opacity-100 transition-opacity" />
           </div>
@@ -191,7 +199,7 @@ export const ExecutiveOverview: React.FC<ExecutiveOverviewProps> = ({ onNavigate
               <h2 className="text-base font-semibold text-[#0b1c30]">
                 Exploration Prospectivity Map
               </h2>
-              <p className="text-xs text-[#565e74]">Balaghat Sector 4 & 7 reconnaissance grid</p>
+              <p className="text-xs text-[#565e74]">PROVISIONAL GIS / DEMONSTRATION reconnaissance grid</p>
             </div>
             <div className="flex items-center gap-1.5">
               <button
@@ -221,6 +229,11 @@ export const ExecutiveOverview: React.FC<ExecutiveOverviewProps> = ({ onNavigate
             onClick={() => onNavigate('exploration')}
             className="relative w-full h-80 my-3 bg-[#f1f5f9] border border-[#c7c4d7]/70 rounded-lg overflow-hidden flex items-center justify-center cursor-pointer group"
           >
+            {!hasLiveOpsData && (
+              <div className="absolute left-3 top-3 z-10 rounded bg-amber-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-900 border border-amber-300">
+                DEMO MAP
+              </div>
+            )}
             <svg
               className="w-full h-full select-none"
               viewBox="0 0 600 320"
@@ -431,7 +444,9 @@ export const ExecutiveOverview: React.FC<ExecutiveOverviewProps> = ({ onNavigate
           <div className="flex items-center justify-between pb-3 border-b border-[#c7c4d7]/60">
             <div>
               <h2 className="text-base font-semibold text-[#0b1c30]">
-                Weekly Production Run-Rate vs. 1,000t Target
+                {hasLiveOpsData
+                  ? 'Weekly Production Run-Rate vs. 1,000t Target'
+                  : 'DEMO: Weekly Run-Rate vs. Sample 1,000 t Target'}
               </h2>
               <p className="text-xs text-[#565e74]">
                 Weeks 1 to 14 (Q1 2026 actual & forward run-rate)
@@ -441,6 +456,11 @@ export const ExecutiveOverview: React.FC<ExecutiveOverviewProps> = ({ onNavigate
               Units: Metric Tonnes
             </span>
           </div>
+          {!hasLiveOpsData && (
+            <p className="mt-2 rounded border border-amber-300 bg-amber-50 px-2.5 py-2 text-[11px] text-amber-900">
+              Prepared demonstration scenario — the 1,000 t target is not supplied by the backend.
+            </p>
+          )}
 
           {/* SVG Line Chart Canvas */}
           <div
@@ -596,13 +616,19 @@ export const ExecutiveOverview: React.FC<ExecutiveOverviewProps> = ({ onNavigate
                 <AlertTriangle className="w-4 h-4 text-red-600" />
                 Shortfall Risk Breakdown
               </h3>
+              {!hasLiveOpsData && (
+                <span className="text-[10px] font-mono font-bold text-amber-900 bg-amber-100 px-1.5 py-0.5 rounded border border-amber-300">
+                  DEMO
+                </span>
+              )}
               <span className="text-xs text-red-700 bg-red-50 px-1.5 py-0.5 rounded border border-red-200">
-                Week 12 Projected
+                {hasLiveOpsData ? 'Week 12 Projected' : 'DEMO: Week 12 Scenario'}
               </span>
             </div>
             <p className="mt-2 text-xs text-[#565e74]">
-              Forecast models indicate a 130-tonne negative deviation against the statutory
-              1,000-tonne quota due to critical mechanical and grade constraints:
+              {hasLiveOpsData
+                ? 'Forecast models indicate a 130-tonne negative deviation against the statutory 1,000-tonne quota due to critical mechanical and grade constraints:'
+                : 'The -130 t deficit, equipment conditions, and recovery values below are prepared sample scenario values, not operational outputs:'}
             </p>
             <ul className="mt-2 space-y-2 text-xs">
               <li className="p-2 rounded bg-[#f8f9ff] border border-[#c7c4d7]/50">
@@ -642,10 +668,19 @@ export const ExecutiveOverview: React.FC<ExecutiveOverviewProps> = ({ onNavigate
                 <Radio className="w-4 h-4 text-amber-600" />
                 Contributing Factors
               </h3>
-              <span className="text-xs text-[#565e74]">Telemetry stream</span>
+              {!hasLiveOpsData && (
+                <span className="text-[10px] font-mono font-bold text-amber-900 bg-amber-100 px-1.5 py-0.5 rounded border border-amber-300">
+                  DEMO
+                </span>
+              )}
+              <span className="text-xs text-[#565e74]">
+                {hasLiveOpsData ? 'Telemetry stream' : 'DEMO TELEMETRY'}
+              </span>
             </div>
             <p className="mt-2 text-xs text-[#565e74]">
-              Active plant telemetry feeds show secondary parameter degradation elevating throughput risks:
+              {hasLiveOpsData
+                ? 'Active plant telemetry feeds show secondary parameter degradation elevating throughput risks:'
+                : 'Equipment conditions and telemetry values below are prepared sample scenario values, not operational outputs:'}
             </p>
             <div className="mt-2 space-y-2 text-xs">
               <div className="flex items-center justify-between p-2 rounded bg-[#f8f9ff] border border-[#c7c4d7]/50">
@@ -691,12 +726,19 @@ export const ExecutiveOverview: React.FC<ExecutiveOverviewProps> = ({ onNavigate
                 <Sliders className="w-4 h-4 text-[#4338ca]" />
                 Planner Recommendation
               </h3>
+              {!hasLiveOpsData && (
+                <span className="text-[10px] font-mono font-bold text-amber-900 bg-amber-100 px-1.5 py-0.5 rounded border border-amber-300">
+                  DEMO
+                </span>
+              )}
               <span className="text-xs text-[#4338ca] bg-[#e5eeff] px-1.5 py-0.5 rounded font-semibold">
-                Automated Soln
+                {hasLiveOpsData ? 'Automated Solution' : 'DEMO RECOMMENDATION'}
               </span>
             </div>
             <p className="mt-2 text-xs text-[#565e74]">
-              To mitigate the -130 tonne shortfall in Week 12, operational models recommend immediate compensatory actions:
+              {hasLiveOpsData
+                ? 'To mitigate the -130 tonne shortfall in Week 12, operational models recommend immediate compensatory actions:'
+                : 'The -130 t shortfall and recovery values below are sample scenario values; they are not operational recommendations or outputs:'}
             </p>
             <div className="mt-2 space-y-2 text-xs">
               <div className="p-2 rounded bg-emerald-50/70 border border-emerald-200">

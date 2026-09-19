@@ -24,6 +24,7 @@ export const RecommendationsView: React.FC<RecommendationsViewProps> = ({
 }) => {
   const [activeScenarioId, setActiveScenarioId] = useState<'baseline' | 'scenarioA' | 'scenarioB'>('scenarioA');
   const [isDispatched, setIsDispatched] = useState<boolean>(false);
+  const [liveApiAvailable] = useState<boolean>(false);
 
   const currentScenario = SCENARIO_DATA[activeScenarioId];
 
@@ -41,7 +42,7 @@ export const RecommendationsView: React.FC<RecommendationsViewProps> = ({
             Operational Scenario Evaluation & Simulation
           </h1>
           <p className="text-xs text-[#565e74]">
-            Trade-off modeling, compensatory blend ratios, and shift schedule optimization for Week 12
+            DEMONSTRATION scenario modeling, compensatory blend ratios, and shift schedule optimization for Week 12
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -75,7 +76,7 @@ export const RecommendationsView: React.FC<RecommendationsViewProps> = ({
             </span>
           </div>
           <h2 className="text-base font-bold text-[#0b1c30] mt-1">
-            Current Plan (Unmitigated)
+            DEMO: Current Plan (Unmitigated)
           </h2>
           <div className="mt-3 flex items-baseline justify-between">
             <div>
@@ -103,11 +104,11 @@ export const RecommendationsView: React.FC<RecommendationsViewProps> = ({
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-emerald-800">Recommended Plan</span>
             <span className="text-[10px] font-mono bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-bold border border-emerald-300">
-              ★ Highest Feasibility
+              DEMO • Highest Feasibility
             </span>
           </div>
           <h2 className="text-base font-bold text-[#0b1c30] mt-1">
-            Scenario A: High-Grade Blend
+            DEMO: Scenario A: High-Grade Blend
           </h2>
           <div className="mt-3 flex items-baseline justify-between">
             <div>
@@ -135,11 +136,11 @@ export const RecommendationsView: React.FC<RecommendationsViewProps> = ({
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-[#4338ca]">Aggressive Plan</span>
             <span className="text-[10px] font-mono bg-indigo-100 text-[#4338ca] px-1.5 py-0.5 rounded font-semibold">
-              Maximum Yield
+              DEMO • Maximum Yield
             </span>
           </div>
           <h2 className="text-base font-bold text-[#0b1c30] mt-1">
-            Scenario B: Haulage Surge
+            DEMO: Scenario B: Haulage Surge
           </h2>
           <div className="mt-3 flex items-baseline justify-between">
             <div>
@@ -280,24 +281,24 @@ export const RecommendationsView: React.FC<RecommendationsViewProps> = ({
           <div className="pt-3 border-t border-[#c7c4d7]/60 space-y-2">
             <button
               onClick={handleDispatchPlan}
-              disabled={activeScenarioId === 'baseline' || isDispatched}
-              className={`w-full py-2.5 px-3 text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer ${
+              disabled={!liveApiAvailable || activeScenarioId === 'baseline' || isDispatched}
+              className={`w-full py-2.5 px-3 text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition-all shadow-xs ${
                 isDispatched
                   ? 'bg-emerald-100 text-emerald-900 border border-emerald-300 cursor-default'
-                  : activeScenarioId === 'baseline'
+                  : !liveApiAvailable || activeScenarioId === 'baseline'
                   ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
-                  : 'bg-[#4338ca] hover:bg-[#2a14b4] text-white'
+                  : 'bg-[#4338ca] hover:bg-[#2a14b4] text-white cursor-pointer'
               }`}
             >
               {isDispatched ? (
                 <>
                   <CheckCircle className="w-4 h-4 text-emerald-700" />
-                  <span>Recorded for Planner Review (Demo)</span>
+                  <span>Recorded for Planner Review (DEMO)</span>
                 </>
               ) : (
                 <>
                   <Send className="w-3.5 h-3.5" />
-                  <span>Submit {currentScenario.name} for Planner Review</span>
+                  <span>{liveApiAvailable ? `Submit ${currentScenario.name} for Planner Review` : 'Planner submission disabled in demo mode'}</span>
                 </>
               )}
             </button>

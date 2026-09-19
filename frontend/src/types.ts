@@ -25,7 +25,7 @@ export interface ProspectivityArea {
   coordinates: string;
   areaKm2: number;
   depthEstimate: string;
-  confidence: 'HIGH CONFIDENCE' | 'MODERATE CONFIDENCE' | 'LOW CONFIDENCE';
+  confidence: string;
   description: string;
   evidence: {
     structuralLineaments: number;
