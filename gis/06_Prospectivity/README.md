@@ -39,3 +39,16 @@ The feature `soil_moisture_m3m3` is technically included in the 10-feature matri
 
 ### 5. Real Geological Training Remains Protected
 Real supervised training is guarded by `check_training_gate()` in `train.py`. The two verified regional occurrence coordinates (`BAL_MN_001` and `BAL_MN_002`) remain ~374 m North of the grid boundary and are not forced into the training set. Real model training will remain blocked until verified in-grid ground truth is established.
+
+---
+
+## Reviewer Disclosure Summary (Parth PR Review)
+
+1. **Software-Demo Heuristics Only:** Synthetic labels are deterministic software-demo heuristics only.
+2. **NOT Geological Ground Truth:** Synthetic labels are NOT geological ground truth.
+3. **Features Used in Heuristic:** The label-generation rule uses: `iron_oxide_ratio_b04_b02`, `elevation_m`, and `slope_deg`.
+4. **Overlap with Model Inputs:** These same 3 variables are Random Forest input features.
+5. **Intentionally Circular:** Therefore, the synthetic demo is intentionally circular / feature-derived.
+6. **No Geological Validation:** Demo Random Forest predictions and any resulting metrics are NOT geological validation (they represent software/pipeline execution success only).
+7. **Real Training Gate:** Real MT4 training remains blocked until defensible verified in-grid ground truth exists ($P > 0, N > 0$).
+

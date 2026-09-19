@@ -159,7 +159,7 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
             </span>
           </div>
           <p className="text-amber-800 leading-relaxed">
-            <strong>NOT VALIDATED GEOLOGICAL PROSPECTIVITY.</strong> Predictions are generated from synthetic training fixtures strictly to demonstrate the end-to-end software integration (GIS Grid → ML Training → Model Artifact → Backend FastAPI → Frontend React UI). Zero authoritative public in-grid ground-truth boreholes exist for the Bharveli 357-cell grid.
+            <strong>NOT VALIDATED GEOLOGICAL PROSPECTIVITY.</strong> Predictions are generated from synthetic training fixtures strictly to demonstrate the end-to-end software integration (GIS Grid → ML Training → Model Artifact → Backend FastAPI → Frontend React UI). The synthetic demo heuristic is intentionally feature-derived (using iron oxide, elevation, and slope) solely to verify software pipeline execution, not to assert geological validation or model accuracy. Zero authoritative public in-grid ground-truth boreholes exist for the Bharveli 357-cell grid.
           </p>
           {prospectivityResults.length > 0 && (
             <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-amber-900 font-medium">

@@ -16,6 +16,15 @@ This report provides empirical, code-grounded evidence verifying the state of th
 - `[NOT IMPLEMENTED]`
 - `[NOT AVAILABLE]`
 
+### Reviewer Disclosure Summary (Parth PR Review)
+1. **Software-Demo Heuristics Only:** Synthetic labels are deterministic software-demo heuristics only, created to exercise the software pipeline end-to-end.
+2. **NOT Geological Ground Truth:** Synthetic labels are NOT geological ground truth.
+3. **Features Used in Heuristic:** The label-generation rule uses: `iron_oxide_ratio_b04_b02`, `elevation_m`, and `slope_deg`.
+4. **Overlap with Model Inputs:** These same 3 variables are Random Forest input features.
+5. **Intentionally Circular:** Therefore, the synthetic demo is intentionally circular / feature-derived.
+6. **No Geological Validation:** Demo Random Forest predictions and any resulting metrics are NOT geological validation (they represent software/pipeline execution success only).
+7. **Real Training Gate:** Real MT4 training remains strictly blocked until defensible, verified in-grid ground truth exists ($P > 0, N > 0$).
+
 ---
 
 ## Final 22-Point Verification Table
@@ -125,18 +134,19 @@ The **exact 10 features** passed into the Random Forest are:
 * **Pipeline Status:**
   > **"NOT IMPLEMENTED IN CURRENT PIPELINE."**
 * **INDEPENDENT VERIFICATION — NOT PART OF EXISTING PIPELINE:**
+  *(Note: The numbers below represent offline mathematical verification of the circular heuristic only. They MUST NOT be cited or presented as model performance or geological validation).*
   * *Resubstitution (Fit on 357, evaluated on 357):*
-    * Accuracy: **1.0 (100.0%)**
-    * Precision: **1.0 (100.0%)**
-    * Recall: **1.0 (100.0%)**
-    * F1 Score: **1.0 (100.0%)**
+    * Accuracy: **1.0 (100.0%)** *(Mathematical artifact of circular rule)*
+    * Precision: **1.0 (100.0%)** *(Mathematical artifact of circular rule)*
+    * Recall: **1.0 (100.0%)** *(Mathematical artifact of circular rule)*
+    * F1 Score: **1.0 (100.0%)** *(Mathematical artifact of circular rule)*
     * Confusion Matrix: `[[294, 0], [0, 63]]`
   * *Stratified 80/20 Split ($N_{\text{train}}=285, N_{\text{test}}=72$, random_state=42):*
     * Train: 50 Positives, 235 Negatives
     * Test: 13 Positives, 59 Negatives
     * Test Accuracy: **1.0 (100.0%)**, Precision: **1.0**, Recall: **1.0**, F1: **1.0**
     * Test Confusion Matrix: `[[59, 0], [0, 13]]`
-  * *Analysis:* The 100% metric is an expected mathematical consequence of learning a circular step-function threshold over its own input features. Exposing this metric would be scientifically misleading, justifying why metrics were deliberately omitted from the demo pipeline.
+  * *Analysis:* The 100% metric is an expected mathematical consequence of learning a circular step-function threshold over its own input features. It indicates software test execution success of the decision tree fitting, NOT geological validation or predictive accuracy. Exposing this metric as model performance would be scientifically misleading, which is why metrics are deliberately NOT implemented in the demo pipeline.
 
 ---
 
