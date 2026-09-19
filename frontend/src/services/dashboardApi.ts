@@ -1,5 +1,5 @@
-import { ApiErrorResponse, ProductionForecastResult, ShortfallResult } from '../types';
-import { FALLBACK_FORECAST, FALLBACK_SHORTFALL } from '../data/contractFallback';
+import { ApiErrorResponse, ProductionForecastResult, ShortfallResult, ProspectivityResult } from '../types';
+import { FALLBACK_FORECAST, FALLBACK_SHORTFALL, FALLBACK_PROSPECTIVITY } from '../data/contractFallback';
 
 export type ConnectionMode = 'loading' | 'live' | 'demo';
 
@@ -68,6 +68,19 @@ export function loadShortfallRisk(
     fetcher,
   );
 }
+
+export function loadProspectivity(
+  baseUrl = apiBaseUrl,
+  fetcher: Fetcher = fetch,
+) {
+  return requestOrFallback<ProspectivityResult[]>(
+    `/api/prospectivity`,
+    FALLBACK_PROSPECTIVITY,
+    baseUrl,
+    fetcher,
+  );
+}
+
 
 export async function checkDashboardApi(): Promise<DashboardConnectionState> {
   if (!apiBaseUrl) {

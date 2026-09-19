@@ -1,3 +1,6 @@
+from pathlib import Path
+import sys
+
 from fastapi import APIRouter, HTTPException, Depends, Query
 from sqlalchemy.orm import Session
 from datetime import timedelta, date
@@ -6,6 +9,7 @@ from api.database.config import get_db
 from api.database.repository import DatabaseRepository
 from shared.mnsight_io.schemas.forecast import ProductionForecastResult, ForecastPoint
 from shared.mnsight_io.schemas.shortfall import ShortfallResult, ShortfallStatus, RiskLevel
+from shared.mnsight_io.schemas.prospectivity import ProspectivityResult
 
 router = APIRouter()
 
@@ -104,3 +108,46 @@ def get_contract_risk(mine_id: str, db: Session = Depends(get_db)):
         shortfall_probability=None,
         schema_version="1.0"
     )
+
+
+@router.get(
+    "/prospectivity",
+    response_model=list[ProspectivityResult],
+    summary="Get frontend-compatible MT4 prospectivity predictions (DEMO Mode)",
+)
+def get_contract_prospectivity():
+    """
+    Returns MT4 prospectivity predictions for the 357-cell Bharveli grid in DEMO mode.
+    WARNING: Derived from synthetic development data. NOT validated geological prospectivity.
+    """
+    repo_root = Path(__file__).resolve().parents[3]
+    prospectivity_dir = repo_root / "gis" / "06_Prospectivity"
+    if str(repo_root) not in sys.path:
+        sys.path.insert(0, str(repo_root))
+    if str(prospectivity_dir) not in sys.path:
+        sys.path.insert(0, str(prospectivity_dir))
+
+    model_path = repo_root / "models" / "prospectivity" / "mt4_rf_demo.joblib"
+    if not model_path.exists():
+        raise HTTPException(
+            status_code=503,
+            detail="MT4 DEMO model artifact not found. Please train the demo model first.",
+        )
+
+    from data_loader import load_feature_grid, get_feature_matrix
+    from model import load_model
+    from predict import predict_prospectivity
+
+    model = load_model(model_path)
+    grid = load_feature_grid()
+    features = get_feature_matrix(grid)
+    predictions = predict_prospectivity(
+        model=model,
+        features=features,
+        grid_ids=grid["grid_id"],
+        latitudes=grid["centroid_lat"],
+        longitudes=grid["centroid_lon"],
+    )
+
+    return predictions
+

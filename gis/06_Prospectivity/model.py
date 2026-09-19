@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from pathlib import Path
 
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
@@ -46,3 +47,24 @@ def train_random_forest(
         feature_columns=list(X.columns),
         model_version=model_version,
     )
+
+
+def save_model(model: ProspectivityModel, path: Path) -> Path:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    import joblib
+
+    joblib.dump(model, path)
+    return path
+
+
+def load_model(path: Path) -> ProspectivityModel:
+    path = Path(path)
+    if not path.exists():
+        raise FileNotFoundError(f"Model artifact not found: {path}")
+    import joblib
+
+    loaded = joblib.load(path)
+    if not isinstance(loaded, ProspectivityModel):
+        raise TypeError(f"Loaded object is not a ProspectivityModel: {type(loaded)}")
+    return loaded

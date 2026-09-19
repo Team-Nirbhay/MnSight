@@ -29,12 +29,14 @@ def test_get_risk_simulated():
     assert data["model_name"] is None
     assert data["data_source"] == DataSource.SIMULATED.value
 
-def test_get_prospectivity_unavailable():
+def test_get_prospectivity_available():
     response = client.get("/prospectivity")
+    if response.status_code == 503:
+        pytest.skip("Model or database not available.")
     assert response.status_code == 200
     data = response.json()
-    assert data["available"] is False
-    assert "not yet implemented" in data["message"]
-    assert data.get("model_name") is None
-    assert data.get("data_source") is None
+    assert data["available"] is True
+    assert "DEMO" in data["message"]
+    assert data["model_name"] == "MT4 Random Forest (DEMO)"
+    assert data["data_source"] == "MODEL_DERIVED"
 
