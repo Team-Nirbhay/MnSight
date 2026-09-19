@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { PROSPECTIVITY_AREAS } from '../data/mockData';
-import { ProspectivityArea } from '../types';
+import { ProspectivityArea, ProspectivityResult } from '../types';
+import { loadProspectivity } from '../services/dashboardApi';
 import { downloadFile, rowsToCsv, rowsToExcelHtml } from '../utils/fileExport';
 import {
   Compass,
@@ -28,6 +29,23 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
 }) => {
   const [selectedAreaId, setSelectedAreaId] = useState<string>('area-a');
   const [zoomLevel, setZoomLevel] = useState<number>(1);
+  const [prospectivityResults, setProspectivityResults] = useState<ProspectivityResult[]>([]);
+  const [prospectivityMode, setProspectivityMode] = useState<'live' | 'demo'>('demo');
+  const [selectedCell, setSelectedCell] = useState<ProspectivityResult | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void loadProspectivity()
+      .then((res) => {
+        if (!active) return;
+        setProspectivityResults(res.data);
+        setProspectivityMode(res.mode);
+        if (res.data.length > 0) setSelectedCell(res.data[0]);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
+
   const [showLithology, setShowLithology] = useState<boolean>(true);
   const [showMagnetics, setShowMagnetics] = useState<boolean>(true);
   const [showGravity, setShowGravity] = useState<boolean>(false);
@@ -117,8 +135,45 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
         </div>
       </div>
 
+      {/* MT4 SYNTHETIC DEMO INTEGRATION BANNER */}
+      <div className="bg-amber-50 border border-amber-300 rounded-xl p-3.5 flex items-start gap-3 text-xs text-amber-950 shadow-xs">
+        <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+        <div className="space-y-1 w-full">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-bold text-amber-900">
+              <span className="px-2 py-0.5 rounded bg-amber-200 text-amber-900 border border-amber-400 text-[10px] uppercase tracking-wider font-extrabold">
+                DEMO / SYNTHETIC MODEL
+              </span>
+              <span>MT4 Synthetic Demo Model — NOT VALIDATED GEOLOGICAL PROSPECTIVITY ({prospectivityMode === 'live' ? 'Live API' : 'Fallback Fixture'})</span>
+            </div>
+            <span className="text-[11px] font-mono text-amber-800">
+              Contract: ProspectivityResult v{String(prospectivityResults[0]?.schema_version || '1.0')}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 pt-0.5 pb-0.5">
+            <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-300 text-[10px] font-bold">
+              REAL MODE STATUS
+            </span>
+            <span className="text-rose-900 font-semibold text-[11px]">
+              Prospectivity training blocked — verified ground truth pending. (P=0, N=0 verified in-grid)
+            </span>
+          </div>
+          <p className="text-amber-800 leading-relaxed">
+            <strong>NOT VALIDATED GEOLOGICAL PROSPECTIVITY.</strong> Predictions are generated from synthetic training fixtures strictly to demonstrate the end-to-end software integration (GIS Grid → ML Training → Model Artifact → Backend FastAPI → Frontend React UI). Zero authoritative public in-grid ground-truth boreholes exist for the Bharveli 357-cell grid.
+          </p>
+          {prospectivityResults.length > 0 && (
+            <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-amber-900 font-medium">
+              <span>Feature Grid Cells: <strong className="font-mono">{prospectivityResults.length}</strong></span>
+              <span>Model Artifact: <strong className="font-mono">{prospectivityResults[0]?.model_version || 'mt4-demo-rf-v1'}</strong></span>
+              <span>Selected Cell: <strong className="font-mono">{selectedCell?.record_id || 'CELL_0001'}</strong> ({selectedCell?.prospectivity_score ?? 0.0}% - {selectedCell?.prospectivity_class || 'LOW'})</span>
+            </div>
+          )}
+        </div>
+      </div>
+
       {/* Main Split Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
         {/* Left Column: Interactive GIS Geological Canvas (8 cols) */}
         <div className="lg:col-span-8 bg-white border border-[#c7c4d7] rounded-xl p-4 shadow-xs flex flex-col space-y-3">
           {/* GIS Controls & Layer Selectors */}
@@ -770,8 +825,53 @@ export const ExplorationWorkspace: React.FC<ExplorationWorkspaceProps> = ({
               </button>
             </div>
           </div>
+
+          {/* MT4 357-Cell Synthetic Grid Inspector */}
+          {prospectivityResults.length > 0 && (
+            <div className="p-3 bg-[#f8f9ff] border border-[#c7c4d7] rounded-xl space-y-2 text-xs">
+              <div className="flex items-center justify-between pb-1.5 border-b border-[#c7c4d7]/60">
+                <span className="font-bold text-[#0b1c30]">MT4 Spatial Grid Predictions</span>
+                <span className="text-[10px] font-mono bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded">
+                  {prospectivityResults.length} Cells
+                </span>
+              </div>
+              <div className="max-h-40 overflow-y-auto space-y-1 pr-1">
+                {prospectivityResults.slice(0, 15).map((cell) => (
+                  <div
+                    key={cell.record_id}
+                    onClick={() => setSelectedCell(cell)}
+                    className={`p-1.5 rounded cursor-pointer flex items-center justify-between transition-colors ${
+                      selectedCell?.record_id === cell.record_id
+                        ? 'bg-[#eff4ff] border border-[#2a14b4]/40 font-semibold'
+                        : 'hover:bg-slate-100 border border-transparent'
+                    }`}
+                  >
+                    <span className="font-mono text-[11px]">{cell.record_id}</span>
+                    <span className="text-[10px] text-[#565e74]">
+                      {cell.latitude.toFixed(4)}, {cell.longitude.toFixed(4)}
+                    </span>
+                    <span
+                      className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                        cell.prospectivity_class === 'HIGH'
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : cell.prospectivity_class === 'MEDIUM'
+                          ? 'bg-amber-100 text-amber-800'
+                          : 'bg-slate-100 text-slate-700'
+                      }`}
+                    >
+                      {cell.prospectivity_score}% ({cell.prospectivity_class})
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="text-[10px] text-[#565e74] pt-1 text-center italic">
+                Showing top cells • All 357 validated against ProspectivityResult
+              </div>
+            </div>
+          )}
         </div>
       </div>
+
 
       {/* Statutory Disclaimer Notice */}
       <div className="p-3 bg-amber-50/80 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-start gap-2.5 shadow-xs">

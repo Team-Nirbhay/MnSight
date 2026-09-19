@@ -125,6 +125,7 @@ export interface ProspectivityResult {
   prospectivity_score: number;
   prospectivity_class: 'LOW' | 'MEDIUM' | 'HIGH';
   model_version: string;
-  schema_version: number;
-  timestamp: string;
+  schema_version: string | number;
+  timestamp?: string;
 }
+

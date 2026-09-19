@@ -57,9 +57,11 @@ except Exception as e:
 
 Base = declarative_base()
 
+from fastapi import HTTPException
+
 def get_db():
     if not SessionLocal:
-        raise RuntimeError("Database is not configured. Set DATABASE_URL.")
+        raise HTTPException(status_code=503, detail="Database is not configured. Set DATABASE_URL.")
     db = SessionLocal()
     try:
         yield db

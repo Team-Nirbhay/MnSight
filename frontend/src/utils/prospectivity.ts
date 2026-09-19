@@ -22,10 +22,11 @@ export function isProspectivityResult(value: unknown): value is ProspectivityRes
     record.prospectivity_score >= 0 && record.prospectivity_score <= 100 &&
     (record.prospectivity_class === 'LOW' || record.prospectivity_class === 'MEDIUM' || record.prospectivity_class === 'HIGH') &&
     typeof record.model_version === 'string' &&
-    typeof record.schema_version === 'number' &&
-    typeof record.timestamp === 'string'
+    (typeof record.schema_version === 'number' || typeof record.schema_version === 'string') &&
+    (typeof record.timestamp === 'string' || typeof record.timestamp === 'undefined' || record.timestamp === null)
   );
 }
+
 
 export function prospectivityToGeoJson(record: ProspectivityResult): ProspectivityGeoJsonFeature {
   const { latitude, longitude, ...properties } = record;

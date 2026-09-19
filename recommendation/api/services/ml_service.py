@@ -4,8 +4,9 @@ from api.database.models import ProductionForecastModel, RiskPredictionModel
 from src.models import DataSource
 
 class MLService:
-    def __init__(self, db: Session):
+    def __init__(self, db: Session = None):
         self.db = db
+
         
     def get_production_forecast(self, mine_id: str):
         """
@@ -33,7 +34,38 @@ class MLService:
         
     def get_prospectivity(self, mine_id: str = None):
         """
-        Stub for future spatial prospectivity modeling.
-        Always returns None because data/models are not yet available.
+        Retrieves MT4 DEMO prospectivity predictions for the spatial feature grid.
+        Returns a list of ProspectivityResult records or None if artifact missing.
         """
-        return None
+        import sys
+        from pathlib import Path
+
+        repo_root = Path(__file__).resolve().parents[3]
+        prospectivity_dir = repo_root / "gis" / "06_Prospectivity"
+        if str(repo_root) not in sys.path:
+            sys.path.insert(0, str(repo_root))
+        if str(prospectivity_dir) not in sys.path:
+            sys.path.insert(0, str(prospectivity_dir))
+
+        model_path = repo_root / "models" / "prospectivity" / "mt4_rf_demo.joblib"
+        if not model_path.exists():
+            return None
+
+        from data_loader import load_feature_grid, get_feature_matrix
+        from model import load_model
+        from predict import predict_prospectivity
+
+        try:
+            model = load_model(model_path)
+            grid = load_feature_grid()
+            features = get_feature_matrix(grid)
+            return predict_prospectivity(
+                model=model,
+                features=features,
+                grid_ids=grid["grid_id"],
+                latitudes=grid["centroid_lat"],
+                longitudes=grid["centroid_lon"],
+            )
+        except Exception:
+            return None
+
