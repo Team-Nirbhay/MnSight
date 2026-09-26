@@ -1,0 +1,81 @@
+{
+  "type": "FeatureCollection",
+  "name": "balaghat_mine_infrastructure",
+  "processing_date": "2026-09-07",
+  "processing_script": "day2_pipeline_runner.py",
+  "author": "Utkarsh (GIS / Remote Sensing — MT3)",
+  "project": "MnSight",
+  "aoi_status": "PROVISIONAL_CANDIDATE",
+  "aoi_classification": "Candidate Pilot AOI (Provisional)",
+  "authoritative_boundary_status": "NON_AUTHORITATIVE_CANDIDATE",
+  "source_reported_reference_area_ha": 76.409,
+  "calculated_provisional_area_geodesic_ha": 112.853,
+  "calculated_provisional_area_projected_utm44n_ha": 112.78,
+  "datum": "NOT VERIFIED",
+  "note": "17-pillar candidate pilot AOI; not authoritative Government boundary.",
+  "governing_directive": "Parth Review Decision (2026-09-07) — Provisional candidate for Day 2 processing only; not authoritative government boundary.",
+  "leasehold_separation": "This AOI (Bharveli-Awalajhari, 76.409 ha source-reported) must NOT be merged with the Main Balaghat Mine lease (182.3004 ha, IBM code 40MPR01002).",
+  "coordinate_conversion_note": "Source grid coordinates are in an unstated coordinate system (E/N values from IBM inspection report). Conversion to WGS84 assuming EPSG:32644 (UTM Zone 44N) is a PLAUSIBLE HYPOTHESIS, not verified. A Kalianpur-1975/Everest-based grid would shift these points by approximately 300-500m.",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Mineral Reject Dump (BD)",
+        "type": "waste_dump",
+        "source": "IBM MCDR Inspection Report 2024-11-28",
+        "source_grid_easting": 420299,
+        "source_grid_northing": 2416733,
+        "source_grid_datum": "UNSTATED",
+        "conversion_assumption": "PLAUSIBLE HYPOTHESIS — assumed EPSG:32644 (UTM 44N, WGS84)",
+        "conversion_classification": "PLAUSIBLE HYPOTHESIS",
+        "aoi_status": "PROVISIONAL_CANDIDATE",
+        "aoi_classification": "Candidate Pilot AOI (Provisional)",
+        "authoritative_boundary_status": "NON_AUTHORITATIVE_CANDIDATE",
+        "source_reported_reference_area_ha": 76.409,
+        "calculated_provisional_area_geodesic_ha": 112.853,
+        "calculated_provisional_area_projected_utm44n_ha": 112.78,
+        "datum": "NOT VERIFIED",
+        "note": "17-pillar candidate pilot AOI; not authoritative Government boundary.",
+        "governing_directive": "Parth Review Decision (2026-09-07) — Provisional candidate for Day 2 processing only; not authoritative government boundary.",
+        "leasehold_separation": "This AOI (Bharveli-Awalajhari, 76.409 ha source-reported) must NOT be merged with the Main Balaghat Mine lease (182.3004 ha, IBM code 40MPR01002)."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.22867,
+          21.85279
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Reclaimed Old Pit / Waste Dump",
+        "type": "reclaimed_pit",
+        "source": "IBM MCDR Inspection Report 2024-11-28",
+        "source_grid_easting": 421017,
+        "source_grid_northing": 2417184,
+        "source_grid_datum": "UNSTATED",
+        "conversion_assumption": "PLAUSIBLE HYPOTHESIS — assumed EPSG:32644 (UTM 44N, WGS84)",
+        "conversion_classification": "PLAUSIBLE HYPOTHESIS",
+        "aoi_status": "PROVISIONAL_CANDIDATE",
+        "aoi_classification": "Candidate Pilot AOI (Provisional)",
+        "authoritative_boundary_status": "NON_AUTHORITATIVE_CANDIDATE",
+        "source_reported_reference_area_ha": 76.409,
+        "calculated_provisional_area_geodesic_ha": 112.853,
+        "calculated_provisional_area_projected_utm44n_ha": 112.78,
+        "datum": "NOT VERIFIED",
+        "note": "17-pillar candidate pilot AOI; not authoritative Government boundary.",
+        "governing_directive": "Parth Review Decision (2026-09-07) — Provisional candidate for Day 2 processing only; not authoritative government boundary.",
+        "leasehold_separation": "This AOI (Bharveli-Awalajhari, 76.409 ha source-reported) must NOT be merged with the Main Balaghat Mine lease (182.3004 ha, IBM code 40MPR01002)."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2356,
+          21.8569
+        ]
+      }
+    }
+  ]
+}

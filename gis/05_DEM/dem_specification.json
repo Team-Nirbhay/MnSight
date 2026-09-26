@@ -1,0 +1,43 @@
+{
+  "processing_date": "2026-09-07",
+  "processing_script": "day2_pipeline_runner.py",
+  "author": "Utkarsh (GIS / Remote Sensing — MT3)",
+  "project": "MnSight",
+  "aoi_status": "PROVISIONAL_CANDIDATE",
+  "aoi_classification": "Candidate Pilot AOI (Provisional)",
+  "authoritative_boundary_status": "NON_AUTHORITATIVE_CANDIDATE",
+  "source_reported_reference_area_ha": 76.409,
+  "calculated_provisional_area_geodesic_ha": 112.853,
+  "calculated_provisional_area_projected_utm44n_ha": 112.78,
+  "datum": "NOT VERIFIED",
+  "note": "17-pillar candidate pilot AOI; not authoritative Government boundary.",
+  "governing_directive": "Parth Review Decision (2026-09-07) — Provisional candidate for Day 2 processing only; not authoritative government boundary.",
+  "leasehold_separation": "This AOI (Bharveli-Awalajhari, 76.409 ha source-reported) must NOT be merged with the Main Balaghat Mine lease (182.3004 ha, IBM code 40MPR01002).",
+  "dem_specification": {
+    "source": "Copernicus DEM GLO-30",
+    "sensor": "TanDEM-X WorldDEM",
+    "source_resolution_m": 30,
+    "vertical_reference": "EGM2008 geoid",
+    "baseline_period": "2011-2015",
+    "derivatives": {
+      "elevation": {
+        "description": "Elevation surface in meters above EGM2008 geoid.",
+        "resolution_note": "Source resolution ~30m. No resampling applied unless explicitly documented."
+      },
+      "slope_deg": {
+        "description": "Slope in degrees. Terrain descriptor only; no geological interpretation implied.",
+        "method": "3x3 gradient (Horn's method or equivalent)"
+      },
+      "aspect_deg": {
+        "description": "Aspect in degrees azimuth (0-360). Terrain descriptor only.",
+        "method": "3x3 gradient"
+      },
+      "tpi": {
+        "description": "Topographic Position Index. Terrain descriptor only; no geological interpretation implied without independent geological evidence.",
+        "method": "Elevation minus mean elevation in annular neighborhood",
+        "neighborhood_note": "Radius to be determined based on analysis scale. Will be documented."
+      }
+    }
+  },
+  "scientific_constraint": "DEM derivatives are terrain descriptors only. No geological interpretation (fold hinges, structural alignment, etc.) is implied without independent geological evidence."
+}

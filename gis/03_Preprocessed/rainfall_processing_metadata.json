@@ -1,0 +1,8 @@
+{
+  "layer_name": "imd_daily_rainfall_30yr",
+  "status": "DATA GAP / PENDING ACQUISITION",
+  "epistemic_classification": "UNRESOLVED_ACQUISITION",
+  "description": "30-year IMD gridded daily rainfall anomaly series (0.25 degree).",
+  "reason_unobtained": "India Meteorological Department (IMD) gridded data requires institutional portal registration, payment, or manual government authorization through NDC Pune. No free automated anonymous API exists. Synthetic data is strictly PROHIBITED.",
+  "mitigation": "Marked as null in feature grid. Downstream shortfall model (MT6) remains BLOCKED until verified data is supplied."
+}
