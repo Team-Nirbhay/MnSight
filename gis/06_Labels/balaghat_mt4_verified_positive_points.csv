@@ -1,3 +1,0 @@
-record_id,latitude,longitude,label,label_status,source,source_reference,coordinate_crs,in_current_aoi,in_current_grid,grid_cell_id,notes
-BAL_MN_001,21.84995,80.22672,1,POSITIVE_VERIFIED,Pratik,Pratik verified mine/locality reference (Mindat Balaghat Mine reference point),EPSG:4326,false,false,null,External reference point ~373.9m from CELL_0349 centroid. Outside current grid footprint.
-BAL_MN_002,21.85000,80.23333,1,POSITIVE_VERIFIED,Pratik,Pratik verified mine/locality reference (Balaghat mine locality reference point),EPSG:4326,false,false,null,External reference point ~374.3m from CELL_0356 centroid. Outside current grid footprint.

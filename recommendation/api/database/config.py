@@ -9,7 +9,7 @@ def get_safe_db_url(raw_url: str):
     if not raw_url:
         return None
         
-    from urllib.parse import urlsplit, unquote
+    from urllib.parse import urlsplit, unquote, parse_qs
     from sqlalchemy.engine.url import URL
     
     try:
@@ -36,7 +36,8 @@ def get_safe_db_url(raw_url: str):
             password=unquote(p),
             host=h,
             port=port,
-            database=s.path.lstrip('/') if s.path else None
+            database=s.path.lstrip('/') if s.path else None,
+            query={k: tuple(v) for k, v in parse_qs(s.query).items()}
         )
     except Exception:
         return raw_url

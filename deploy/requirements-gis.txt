@@ -1,3 +1,0 @@
-# Used only for the synthetic MT4 demonstrator.
-scikit-learn>=1.7,<2
-joblib>=1.5,<2
