@@ -120,6 +120,21 @@ def get_contract_prospectivity():
     Returns MT4 prospectivity predictions for the 357-cell Bharveli grid in DEMO mode.
     WARNING: Derived from synthetic development data. NOT validated geological prospectivity.
     """
+    # Cloud demos may serve the exact precomputed output of our synthetic MT4 pipeline.
+    # The normal Docker/API route continues to run the model when no such file is set.
+    import os
+    artifact = os.getenv("MNSIGHT_GIS_DEMO_JSON")
+    if artifact:
+        import json
+        try:
+            rows = json.loads(Path(artifact).read_text(encoding="utf-8"))
+            records = [ProspectivityResult.model_validate(row) for row in rows]
+            if len(records) != 357 or any("demo" not in row.model_version for row in records):
+                raise ValueError("Invalid synthetic GIS result fixture")
+            return records
+        except (OSError, ValueError, TypeError) as exc:
+            raise HTTPException(status_code=503, detail="Synthetic GIS demo results are unavailable.") from exc
+
     repo_root = Path(__file__).resolve().parents[3]
     prospectivity_dir = repo_root / "gis" / "06_Prospectivity"
     if str(repo_root) not in sys.path:

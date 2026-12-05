@@ -40,6 +40,7 @@ app.add_middleware(
 )
 
 app.include_router(health_router, tags=["Health"])
+app.include_router(health_router, prefix="/api", tags=["Health"])
 app.include_router(health_db_router, tags=["Health"])
 app.include_router(recommendations_router, tags=["Recommendations"])
 app.include_router(recommendations_router, prefix="/api", tags=["Recommendations"])

@@ -107,7 +107,7 @@ export interface ShortfallResult {
   status: 'NO_SHORTFALL' | 'SHORTFALL' | null;
   risk_level: 'LOW' | 'MEDIUM' | 'HIGH' | null;
   shortfall_probability: number | null;
-  drivers: string[];
+  drivers: string[] | null;
   schema_version: string;
 }
 

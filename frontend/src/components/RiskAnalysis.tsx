@@ -4,6 +4,7 @@ import { FALLBACK_SHORTFALL } from '../data/contractFallback';
 import { ScreenId, ShortfallResult } from '../types';
 import { loadShortfallRisk } from '../services/dashboardApi';
 import { ContentState } from './ContentState';
+import { formatRiskDrivers } from '../utils/riskDrivers';
 import { downloadFile, rowsToCsv, rowsToExcelHtml } from '../utils/fileExport';
 import {
   AlertTriangle,
@@ -54,7 +55,7 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
     onRiskAcknowledged(!riskAcknowledged);
     onShowToast(
       !riskAcknowledged
-        ? 'Risk Alert acknowledged by Operational Planner. Recorded in audit log.'
+        ? 'Risk alert acknowledged for this session.'
         : 'Risk Alert acknowledgment reset.'
     );
   };
@@ -103,7 +104,7 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
             <div className="rounded bg-red-50 p-3"><span className="text-red-800 block">Shortfall</span><b className="font-mono text-red-700">{contractRisk.shortfall.toLocaleString()} tonnes/day</b></div>
             <div className="rounded bg-[#f8f9ff] p-3"><span className="text-[#565e74] block">Risk</span><b>{contractRisk.risk_level ?? 'Unavailable'}</b></div>
             <div className="rounded bg-[#f8f9ff] p-3"><span className="text-[#565e74] block">Probability</span><b>{contractRisk.shortfall_probability === null ? 'Not provided' : `${Math.round(contractRisk.shortfall_probability * 100)}%`}</b></div>
-            <div className="col-span-2 md:col-span-5 rounded border border-[#c7c4d7] p-3"><span className="text-[#565e74]">Drivers: </span>{contractRisk.drivers.length ? contractRisk.drivers.join(', ') : 'Not provided'}</div>
+            <div className="col-span-2 md:col-span-5 rounded border border-[#c7c4d7] p-3"><span className="text-[#565e74]">Drivers: </span>{formatRiskDrivers(contractRisk.drivers)}</div>
           </div>
         )}
       </section>
