@@ -37,7 +37,7 @@ def get_safe_db_url(raw_url: str):
             host=h,
             port=port,
             database=s.path.lstrip('/') if s.path else None,
-            query={k: tuple(v) for k, v in parse_qs(s.query).items()}
+            query={k: v[0] if len(v) == 1 else tuple(v) for k, v in parse_qs(s.query).items()}
         )
     except Exception:
         return raw_url
