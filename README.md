@@ -25,11 +25,13 @@ Open http://localhost:3000. Run `npm run lint`, `npm test` and `npm run build` t
 
 ## API and database
 
-See the [recommendation and API guide](recommendation/README.md). From `recommendation/`, install `requirements.txt` in a Python virtual environment, set `DATABASE_URL` in the environment for your PostgreSQL/PostGIS instance, and run `uvicorn api.main:app --host 127.0.0.1 --port 8000`. Keep database credentials out of Git and frontend settings. The frontend’s API base for this local setup is `http://localhost:8000/api`.
+See the [recommendation and API guide](recommendation/README.md). From `recommendation/`, install `requirements.txt` in a Python virtual environment, set `DATABASE_URL` in the environment for your PostgreSQL/PostGIS instance, and run `uvicorn api.main:app --host 127.0.0.1 --port 8000`. Keep database credentials out of Git and frontend settings. The frontend’s API base for this local setup is `http://localhost:8000`.
 
 For a **disposable demo database only**, enable PostGIS and run `python -m api.database.seed` from `recommendation/`. Verify `/health`, `/api/health`, and `/health/db` before testing forecast, risk or recommendations. A healthy HTTP process does not prove that the database is reachable.
 
 For MT4 setup, see the [GIS pipeline guide](gis/06_Prospectivity/README.md) and [demo verification report](docs/MT4_DEMO_VERIFICATION_REPORT.md).
+
+See [the private Compose release guide](docs/DEPLOYMENT.md) to run the dashboard, API and PostGIS together.
 
 ## Release checklist
 
