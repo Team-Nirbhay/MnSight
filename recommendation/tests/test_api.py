@@ -17,9 +17,10 @@ def mock_db_dependency():
 
 client = TestClient(app)
 
-def test_health_check():
+@pytest.mark.parametrize("url", ["/health", "/api/health"])
+def test_health_check(url):
     """Test 1: GET /health -> 200"""
-    response = client.get("/health")
+    response = client.get(url)
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
 
